@@ -1,0 +1,136 @@
+import { useEffect, useRef } from 'react';
+import { drawScene } from '../domain/render';
+import { isAlive, noteFrequencyForX, spawnFirefliesAlongTrail, stepFirefly } from '../domain/logic';
+import type { Firefly, TrailPoint } from '../domain/types';
+import { createTonePlayer, type TonePlayer } from '../lib/audio';
+
+type FireflyCanvasProps = {
+  soundOn: boolean;
+  clearSignal: number;
+  onCountChange?: (count: number) => void;
+};
+
+// 画面いっぱいのキャンバス。なぞるとホタルが生まれ、アニメーションで漂う。
+export function FireflyCanvas({ soundOn, clearSignal, onCountChange }: FireflyCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const firefliesRef = useRef<Firefly[]>([]);
+  const nextIdRef = useRef(1);
+  const drawingRef = useRef(false);
+  const lastPointRef = useRef<TrailPoint | null>(null);
+  const playerRef = useRef<TonePlayer | null>(null);
+  const soundOnRef = useRef(soundOn);
+  useEffect(() => {
+    soundOnRef.current = soundOn;
+  }, [soundOn]);
+
+  const getPlayer = (): TonePlayer => {
+    if (playerRef.current === null) {
+      playerRef.current = createTonePlayer();
+    }
+    return playerRef.current;
+  };
+
+  // クリア信号が増えたらホタルを全て消す
+  useEffect(() => {
+    if (clearSignal === 0) return;
+    firefliesRef.current = [];
+    onCountChange?.(0);
+  }, [clearSignal, onCountChange]);
+
+  // サイズ調整とアニメーションループ
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (canvas === null) return;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(canvas.clientWidth * dpr);
+      canvas.height = Math.floor(canvas.clientHeight * dpr);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 100);
+      last = now;
+      firefliesRef.current = firefliesRef.current
+        .map((f) => stepFirefly(f, dt, now, Math.random))
+        .filter((f) => isAlive(f, now));
+      const ctx = canvas.getContext('2d');
+      if (ctx !== null) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawScene(ctx, firefliesRef.current, canvas.width / dpr, canvas.height / dpr, now);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+
+  const pointFromEvent = (e: React.PointerEvent<HTMLCanvasElement>): TrailPoint => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    return {
+      x: e.clientX - (rect?.left ?? 0),
+      y: e.clientY - (rect?.top ?? 0),
+      t: performance.now(),
+    };
+  };
+
+  const spawnAt = (trail: TrailPoint[]) => {
+    const now = performance.now();
+    const { spawned, nextId } = spawnFirefliesAlongTrail(
+      trail,
+      now,
+      nextIdRef.current,
+      Math.random,
+    );
+    nextIdRef.current = nextId;
+    if (spawned.length === 0) return;
+    firefliesRef.current = [...firefliesRef.current, ...spawned];
+    onCountChange?.(firefliesRef.current.length);
+    if (soundOnRef.current) {
+      getPlayer().resume();
+      const width = canvasRef.current?.clientWidth ?? 0;
+      getPlayer().play(noteFrequencyForX(trail[trail.length - 1].x, width));
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    // jsdom には setPointerCapture がないため、ある環境でのみ呼ぶ
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drawingRef.current = true;
+    const point = pointFromEvent(e);
+    lastPointRef.current = point;
+    spawnAt([point]);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!drawingRef.current || lastPointRef.current === null) return;
+    const point = pointFromEvent(e);
+    spawnAt([lastPointRef.current, point]);
+    lastPointRef.current = point;
+  };
+
+  const stopDrawing = () => {
+    drawingRef.current = false;
+    lastPointRef.current = null;
+  };
+
+  return (
+    <canvas
+      ref={canvasRef}
+      role="img"
+      aria-label="ナゾると ホタルが 生まれる キャンバス"
+      style={{ display: 'block', width: '100%', height: '100%', touchAction: 'none' }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={stopDrawing}
+      onPointerLeave={stopDrawing}
+      onPointerCancel={stopDrawing}
+    />
+  );
+}
