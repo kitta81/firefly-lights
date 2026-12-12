@@ -1,49 +1,199 @@
-import { describe, it, expect } from 'vitest';
-import { computeTaskStats, nextDueDate } from './logic';
-import type { Task } from './types';
+import { describe, expect, it } from 'vitest';
+import {
+  MAX_SPAWN_PER_EVENT,
+  SPAWN_STEP_PX,
+  glowAt,
+  isAlive,
+  noteFrequencyForX,
+  spawnCountForDistance,
+  spawnFirefliesAlongTrail,
+  stepFirefly,
+} from './logic';
+import type { Firefly, TrailPoint } from './types';
 
-describe('nextDueDate の計算', () => {
-  it('毎日・毎週・毎月の次回期限を計算できる', () => {
-    expect(nextDueDate('2026-01-05', 'daily', '2026-01-01')).toBe('2026-01-06');
-    expect(nextDueDate('2026-01-05', 'weekly', '2026-01-01')).toBe('2026-01-12');
-    expect(nextDueDate('2026-01-05', 'monthly', '2026-01-01')).toBe('2026-02-05');
-    expect(nextDueDate(undefined, 'daily', '2026-01-01')).toBe('2026-01-02');
-    expect(nextDueDate('2026-01-31', 'monthly', '2026-01-01')).toBe('2026-03-03');
+const fixedRand = () => 0.5;
+
+function makeFirefly(overrides: Partial<Firefly> = {}): Firefly {
+  return {
+    id: 1,
+    x: 100,
+    y: 100,
+    vx: 10,
+    vy: -5,
+    size: 2.5,
+    phase: 0,
+    blinkSpeed: 3,
+    bornAt: 1000,
+    lifeMs: 10000,
+    trail: [{ x: 100, y: 100 }],
+    ...overrides,
+  };
+}
+
+describe('noteFrequencyForX', () => {
+  it('左端は一番低い音になる', () => {
+    expect(noteFrequencyForX(0, 800)).toBe(220);
+  });
+
+  it('右端は一番高い音になる', () => {
+    expect(noteFrequencyForX(800, 800)).toBe(523.25);
+  });
+
+  it('中央付近は中間の音になる', () => {
+    expect(noteFrequencyForX(400, 800)).toBe(329.63);
+  });
+
+  it('範囲外の x は端に丸める', () => {
+    expect(noteFrequencyForX(-100, 800)).toBe(220);
+    expect(noteFrequencyForX(9999, 800)).toBe(523.25);
+  });
+
+  it('幅が 0 以下のときは一番低い音を返す', () => {
+    expect(noteFrequencyForX(100, 0)).toBe(220);
   });
 });
 
-describe('統計集計', () => {
-  const today = '2026-12-03';
-  const tomorrow = '2026-12-04';
-
-  it('空の場合はすべて0', () => {
-    const s = computeTaskStats([], today, tomorrow);
-    expect(s.total).toBe(0);
-    expect(s.completionRate).toBe(0);
-    expect(s.byTag).toEqual([]);
+describe('spawnCountForDistance', () => {
+  it('16px ごとに 1 ヒキ生まれる', () => {
+    expect(spawnCountForDistance(0)).toBe(0);
+    expect(spawnCountForDistance(15)).toBe(0);
+    expect(spawnCountForDistance(16)).toBe(1);
+    expect(spawnCountForDistance(48)).toBe(3);
   });
 
-  it('件数・完了率・期限・優先度・タグを集計する', () => {
-    const tasks: Task[] = [
-      { id: '1', text: 'a', done: true, priority: 'high', tags: ['x'] },
-      { id: '2', text: 'b', done: false, due: '2026-12-02', priority: 'high', tags: ['x', 'y'] },
-      { id: '3', text: 'c', done: false, due: '2026-12-03', priority: 'low', tags: ['y'] },
-      { id: '4', text: 'd', done: false, due: '2026-12-04', tags: ['w'] },
+  it('1 回の上限を超えない', () => {
+    expect(spawnCountForDistance(10000)).toBe(MAX_SPAWN_PER_EVENT);
+  });
+});
+
+describe('spawnFirefliesAlongTrail', () => {
+  it('点が 1 つだけのとき、その場所に 1 ヒキ生まれる', () => {
+    const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
+    const { spawned, nextId } = spawnFirefliesAlongTrail(trail, 1000, 7, fixedRand);
+    expect(spawned).toHaveLength(1);
+    expect(spawned[0].id).toBe(7);
+    expect(nextId).toBe(8);
+    expect(spawned[0].x).toBe(50);
+    expect(spawned[0].y).toBe(60);
+    expect(spawned[0].bornAt).toBe(1000);
+  });
+
+  it('軌跡の長さに応じてホタルが等間隔に生まれる', () => {
+    const trail: TrailPoint[] = [
+      { x: 0, y: 0, t: 0 },
+      { x: 48, y: 0, t: 100 },
     ];
-    const s = computeTaskStats(tasks, today, tomorrow);
-    expect(s.total).toBe(4);
-    expect(s.done).toBe(1);
-    expect(s.active).toBe(3);
-    expect(s.completionRate).toBe(25);
-    expect(s.overdue).toBe(1);
-    expect(s.dueToday).toBe(1);
-    expect(s.dueTomorrow).toBe(1);
-    expect(s.byPriority).toEqual({ high: 1, medium: 0, low: 1 });
-    expect(s.noPriority).toBe(1);
-    expect(s.byTag).toEqual([
-      { tag: 'y', count: 2 },
-      { tag: 'w', count: 1 },
-      { tag: 'x', count: 1 },
-    ]);
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    expect(spawned).toHaveLength(3);
+    expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
+    expect(spawned.map((f) => f.y)).toEqual([0, 0, 0]);
+    expect(spawned.map((f) => f.id)).toEqual([1, 2, 3]);
+  });
+
+  it('短すぎる軌跡では生まれない', () => {
+    const trail: TrailPoint[] = [
+      { x: 0, y: 0, t: 0 },
+      { x: 5, y: 0, t: 100 },
+    ];
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    expect(spawned).toHaveLength(0);
+  });
+
+  it('点がないときは生まれない', () => {
+    const { spawned } = spawnFirefliesAlongTrail([], 1000, 1, fixedRand);
+    expect(spawned).toHaveLength(0);
+  });
+
+  it('生まれたホタルの大きさ・寿命・明滅が範囲内になる', () => {
+    const trail: TrailPoint[] = [{ x: 10, y: 10, t: 0 }];
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    const f = spawned[0];
+    expect(f.size).toBeGreaterThanOrEqual(1.5);
+    expect(f.size).toBeLessThanOrEqual(3.5);
+    expect(f.lifeMs).toBeGreaterThanOrEqual(6000);
+    expect(f.lifeMs).toBeLessThanOrEqual(12000);
+    expect(f.blinkSpeed).toBeGreaterThanOrEqual(2);
+    expect(f.blinkSpeed).toBeLessThanOrEqual(5);
+    expect(f.trail).toEqual([{ x: 10, y: 10 }]);
+  });
+});
+
+describe('stepFirefly', () => {
+  it('速度に沿って位置が進む', () => {
+    const f = makeFirefly({ vx: 10, vy: -5, x: 100, y: 100 });
+    const next = stepFirefly(f, 1000, 2000, fixedRand);
+    // ゆらぎと浮力で多少ずれるが、おおむね速度どおりに進む
+    expect(next.x).toBeGreaterThan(100);
+    expect(next.y).toBeLessThan(100);
+  });
+
+  it('元のホタルを変更しない（イミュータブル）', () => {
+    const f = makeFirefly();
+    const next = stepFirefly(f, 100, 1100, fixedRand);
+    expect(next).not.toBe(f);
+    expect(f.x).toBe(100);
+    expect(f.y).toBe(100);
+  });
+
+  it('軌跡に新しい位置が追加され、古いものは捨てられる', () => {
+    const trail = Array.from({ length: 12 }, (_, i) => ({ x: i, y: i }));
+    const f = makeFirefly({ trail });
+    const next = stepFirefly(f, 100, 1100, fixedRand);
+    expect(next.trail).toHaveLength(12);
+    expect(next.trail[0]).toEqual({ x: 1, y: 1 });
+  });
+});
+
+describe('isAlive', () => {
+  it('寿命内は生きている', () => {
+    expect(isAlive(makeFirefly({ bornAt: 1000, lifeMs: 10000 }), 5000)).toBe(true);
+  });
+
+  it('寿命を過ぎたら死んでいる', () => {
+    expect(isAlive(makeFirefly({ bornAt: 1000, lifeMs: 10000 }), 11000)).toBe(false);
+    expect(isAlive(makeFirefly({ bornAt: 1000, lifeMs: 10000 }), 11001)).toBe(false);
+  });
+});
+
+describe('glowAt', () => {
+  it('生まれた直後は暗く、徐々に明るくなる', () => {
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, blinkSpeed: 0, phase: Math.PI / 2 });
+    expect(glowAt(f, 1000)).toBe(0);
+    expect(glowAt(f, 1300)).toBeGreaterThan(0);
+    expect(glowAt(f, 1600)).toBe(1);
+  });
+
+  it('寿命の終わりが近づくと暗くなる', () => {
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, blinkSpeed: 0, phase: Math.PI / 2 });
+    expect(glowAt(f, 10000)).toBeGreaterThan(0);
+    expect(glowAt(f, 11000)).toBe(0);
+  });
+
+  it('明滅で明るさが変わる', () => {
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, blinkSpeed: 3, phase: 0 });
+    const a = glowAt(f, 2000);
+    const b = glowAt(f, 2500);
+    expect(a).not.toBe(b);
+  });
+
+  it('寿命外は 0 になる', () => {
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000 });
+    expect(glowAt(f, 500)).toBe(0);
+    expect(glowAt(f, 20000)).toBe(0);
+  });
+
+  it('明るさは 0〜1 の範囲に収まる', () => {
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000 });
+    for (let t = 1000; t <= 11000; t += 137) {
+      const g = glowAt(f, t);
+      expect(g).toBeGreaterThanOrEqual(0);
+      expect(g).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('SPAWN_STEP_PX', () => {
+  it('16px 間隔で生まれる', () => {
+    expect(SPAWN_STEP_PX).toBe(16);
   });
 });

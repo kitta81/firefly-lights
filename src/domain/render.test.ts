@@ -1,0 +1,105 @@
+import { describe, expect, it, vi } from 'vitest';
+import { drawBackground, drawFirefly, drawScene } from './render';
+import type { Firefly } from './types';
+
+type MockGradient = { addColorStop: ReturnType<typeof vi.fn> };
+
+function createMockCtx() {
+  const gradient: MockGradient = { addColorStop: vi.fn() };
+  const ctx = {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    globalAlpha: 1,
+    fillRect: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    closePath: vi.fn(),
+    createLinearGradient: vi.fn(() => gradient),
+    createRadialGradient: vi.fn(() => gradient),
+    save: vi.fn(),
+    restore: vi.fn(),
+  };
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, fns: ctx, gradient };
+}
+
+function makeFirefly(overrides: Partial<Firefly> = {}): Firefly {
+  return {
+    id: 1,
+    x: 100,
+    y: 100,
+    vx: 0,
+    vy: 0,
+    size: 2.5,
+    phase: Math.PI / 2,
+    blinkSpeed: 0,
+    bornAt: 1000,
+    lifeMs: 10000,
+    trail: [
+      { x: 90, y: 100 },
+      { x: 100, y: 100 },
+    ],
+    ...overrides,
+  };
+}
+
+describe('drawBackground', () => {
+  it('画面全体を塗りつぶし、木々のシルエットを描く', () => {
+    const { ctx, fns } = createMockCtx();
+    drawBackground(ctx, 800, 600);
+    expect(fns.createLinearGradient).toHaveBeenCalledWith(0, 0, 0, 600);
+    expect(fns.fillRect).toHaveBeenCalledWith(0, 0, 800, 600);
+    // 木々のシルエット（三角形）の描画で beginPath が複数回呼ばれる
+    expect(fns.beginPath.mock.calls.length).toBeGreaterThan(1);
+  });
+});
+
+describe('drawFirefly', () => {
+  it('光っているホタルは光の輪と芯を描く', () => {
+    const { ctx, fns } = createMockCtx();
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000 });
+    drawFirefly(ctx, f, 2000);
+    expect(fns.createRadialGradient).toHaveBeenCalled();
+    expect(fns.arc).toHaveBeenCalled();
+    expect(fns.fill).toHaveBeenCalled();
+  });
+
+  it('光っていないホタル（寿命外）は何も描かない', () => {
+    const { ctx, fns } = createMockCtx();
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000 });
+    drawFirefly(ctx, f, 20000);
+    expect(fns.createRadialGradient).not.toHaveBeenCalled();
+    expect(fns.fill).not.toHaveBeenCalled();
+  });
+
+  it('軌跡があれば線で描く', () => {
+    const { ctx, fns } = createMockCtx();
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000 });
+    drawFirefly(ctx, f, 2000);
+    expect(fns.moveTo).toHaveBeenCalled();
+    expect(fns.lineTo).toHaveBeenCalled();
+    expect(fns.stroke).toHaveBeenCalled();
+  });
+});
+
+describe('drawScene', () => {
+  it('背景と全てのホタルを描く', () => {
+    const { ctx, fns } = createMockCtx();
+    const flies = [makeFirefly({ id: 1 }), makeFirefly({ id: 2, x: 200 })];
+    drawScene(ctx, flies, 800, 600, 2000);
+    expect(fns.fillRect).toHaveBeenCalledWith(0, 0, 800, 600);
+    // ホタル2ヒキ分の円が描かれる（光の輪と芯で最低4回）
+    expect(fns.arc.mock.calls.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('ホタルが0ヒキでも背景だけ描く', () => {
+    const { ctx, fns } = createMockCtx();
+    drawScene(ctx, [], 800, 600, 2000);
+    expect(fns.fillRect).toHaveBeenCalledWith(0, 0, 800, 600);
+    expect(fns.createRadialGradient).not.toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,119 @@
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { FireflyCanvas } from './FireflyCanvas';
+
+function createMockCtx() {
+  const gradient = { addColorStop: vi.fn() };
+  return {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    globalAlpha: 1,
+    fillRect: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    closePath: vi.fn(),
+    createLinearGradient: vi.fn(() => gradient),
+    createRadialGradient: vi.fn(() => gradient),
+    save: vi.fn(),
+    restore: vi.fn(),
+    setTransform: vi.fn(),
+    canvas: document.createElement('canvas'),
+  };
+}
+
+describe('FireflyCanvas', () => {
+  let mockCtx: ReturnType<typeof createMockCtx>;
+  let rafCallback: ((t: number) => void) | null = null;
+  const originalGetContext = HTMLCanvasElement.prototype.getContext;
+  const originalRaf = window.requestAnimationFrame;
+  const originalCancelRaf = window.cancelAnimationFrame;
+
+  beforeEach(() => {
+    mockCtx = createMockCtx();
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => mockCtx) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    rafCallback = null;
+    window.requestAnimationFrame = vi.fn((cb: FrameRequestCallback) => {
+      rafCallback = cb as (t: number) => void;
+      return 1;
+    }) as unknown as typeof window.requestAnimationFrame;
+    window.cancelAnimationFrame = vi.fn();
+    HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn(() => ({
+      left: 0,
+      top: 0,
+      width: 800,
+      height: 600,
+      right: 800,
+      bottom: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    }));
+    Object.defineProperty(window, 'devicePixelRatio', { value: 1, configurable: true });
+  });
+
+  afterEach(() => {
+    HTMLCanvasElement.prototype.getContext = originalGetContext;
+    window.requestAnimationFrame = originalRaf;
+    window.cancelAnimationFrame = originalCancelRaf;
+    vi.restoreAllMocks();
+  });
+
+  it('キャンバスが表示される', () => {
+    render(<FireflyCanvas soundOn={true} clearSignal={0} />);
+    expect(screen.getByRole('img', { name: 'ナゾると ホタルが 生まれる キャンバス' })).toBeInTheDocument();
+  });
+
+  it('アニメーションのフレームで背景が描かれる', () => {
+    render(<FireflyCanvas soundOn={true} clearSignal={0} />);
+    expect(rafCallback).not.toBeNull();
+    rafCallback?.(1000);
+    expect(mockCtx.fillRect).toHaveBeenCalled();
+  });
+
+  it('なぞるとホタルが生まれ、数が通知される', () => {
+    const onCountChange = vi.fn();
+    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(canvas, { clientX: 200, clientY: 100 });
+    expect(onCountChange).toHaveBeenCalled();
+    const lastCall = onCountChange.mock.calls[onCountChange.mock.calls.length - 1];
+    expect(lastCall[0]).toBeGreaterThan(0);
+  });
+
+  it('タップだけでもホタルが生まれる', () => {
+    const onCountChange = vi.fn();
+    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    expect(onCountChange).toHaveBeenCalledWith(1);
+  });
+
+  it('ポインターを離した後の移動では生まれない', () => {
+    const onCountChange = vi.fn();
+    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(canvas, { clientX: 100, clientY: 100 });
+    onCountChange.mockClear();
+    fireEvent.pointerMove(canvas, { clientX: 300, clientY: 100 });
+    expect(onCountChange).not.toHaveBeenCalled();
+  });
+
+  it('クリア信号が増えるとホタルが消えて数が 0 になる', () => {
+    const onCountChange = vi.fn();
+    const { rerender } = render(
+      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />,
+    );
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    expect(onCountChange).toHaveBeenCalledWith(1);
+    rerender(<FireflyCanvas soundOn={false} clearSignal={1} onCountChange={onCountChange} />);
+    expect(onCountChange).toHaveBeenLastCalledWith(0);
+  });
+});
