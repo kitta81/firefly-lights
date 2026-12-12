@@ -4,22 +4,22 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  base: '/todo-app/',
+  base: '/firefly-lights/',
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
-        name: 'TODOアプリ',
-        short_name: 'TODO',
-        description: 'React + Vite + TypeScript で作ったシンプルなTODOアプリ',
+        name: 'Firefly Lights',
+        short_name: 'Firefly',
+        description: 'ナゾるとホタルが舞う、ヒカリのモリ',
         lang: 'ja',
-        start_url: '/todo-app/',
-        scope: '/todo-app/',
+        start_url: '/firefly-lights/',
+        scope: '/firefly-lights/',
         display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#2563eb',
+        background_color: '#010604',
+        theme_color: '#14532d',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

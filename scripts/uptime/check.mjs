@@ -8,9 +8,7 @@
 
 /** 監視対象の公開サイト */
 export const SITES = [
-  { name: 'todo-app', url: 'https://kitta81.github.io/todo-app/' },
-  { name: 'muse-showcase', url: 'https://kitta81.github.io/muse-showcase/' },
-  { name: 'todo-dev-dashboard', url: 'https://kitta81.github.io/todo-dev-dashboard/' },
+  { name: 'firefly-lights', url: 'https://kitta81.github.io/firefly-lights/' },
 ];
 
 /** 死活監視の Issue に付けるラベル */
