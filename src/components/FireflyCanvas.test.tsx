@@ -35,7 +35,9 @@ describe('FireflyCanvas', () => {
 
   beforeEach(() => {
     mockCtx = createMockCtx();
-    HTMLCanvasElement.prototype.getContext = vi.fn(() => mockCtx) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = vi.fn(
+      () => mockCtx,
+    ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
     rafCallback = null;
     window.requestAnimationFrame = vi.fn((cb: FrameRequestCallback) => {
       rafCallback = cb as (t: number) => void;
@@ -65,7 +67,9 @@ describe('FireflyCanvas', () => {
 
   it('キャンバスが表示される', () => {
     render(<FireflyCanvas soundOn={true} clearSignal={0} />);
-    expect(screen.getByRole('img', { name: 'ナゾると ホタルが 生まれる キャンバス' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'ナゾると ホタルが 生まれる キャンバス' }),
+    ).toBeInTheDocument();
   });
 
   it('アニメーションのフレームで背景が描かれる', () => {
@@ -73,6 +77,19 @@ describe('FireflyCanvas', () => {
     expect(rafCallback).not.toBeNull();
     rafCallback?.(1000);
     expect(mockCtx.fillRect).toHaveBeenCalled();
+  });
+
+  it('生まれたホタルは次のフレームで移動して描かれる', () => {
+    render(<FireflyCanvas soundOn={false} clearSignal={0} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    mockCtx.fillRect.mockClear();
+    expect(rafCallback).not.toBeNull();
+    // performance.now() より先の時刻でフレームを進める（生まれた直後の時刻だと fadeIn で暗いため）
+    rafCallback?.(performance.now() + 1000);
+    expect(mockCtx.fillRect).toHaveBeenCalled();
+    // ホタルの光の輪が描かれている（背景のヴィネット以外にも円がある）
+    expect(mockCtx.arc.mock.calls.length).toBeGreaterThan(0);
   });
 
   it('なぞるとホタルが生まれ、数が通知される', () => {
@@ -92,6 +109,59 @@ describe('FireflyCanvas', () => {
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     expect(onCountChange).toHaveBeenCalledWith(1);
+  });
+
+  it('なぞる距離が短いときは新しく生まれない', () => {
+    const onCountChange = vi.fn();
+    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    expect(onCountChange).toHaveBeenCalledWith(1);
+    onCountChange.mockClear();
+    fireEvent.pointerMove(canvas, { clientX: 105, clientY: 100 });
+    expect(onCountChange).not.toHaveBeenCalled();
+  });
+
+  it('コンテキストが取れない環境でも例外を投げない', () => {
+    HTMLCanvasElement.prototype.getContext = vi.fn(
+      () => null,
+    ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    render(<FireflyCanvas soundOn={false} clearSignal={0} />);
+    expect(rafCallback).not.toBeNull();
+    expect(() => rafCallback?.(performance.now() + 1000)).not.toThrow();
+    expect(mockCtx.fillRect).not.toHaveBeenCalled();
+  });
+
+  it('サウンドがオンのとき、なぞると音が鳴る', () => {
+    const osc = {
+      type: '',
+      frequency: { value: 0 },
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+    };
+    const gainNode = {
+      gain: {
+        setValueAtTime: vi.fn(),
+        linearRampToValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+    };
+    class FakeAudioContext {
+      currentTime = 10;
+      state = 'running';
+      destination = {};
+      resume = vi.fn();
+      createOscillator = vi.fn(() => osc);
+      createGain = vi.fn(() => gainNode);
+    }
+    vi.stubGlobal('AudioContext', FakeAudioContext);
+    render(<FireflyCanvas soundOn={true} clearSignal={0} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    expect(osc.start).toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it('ポインターを離した後の移動では生まれない', () => {

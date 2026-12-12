@@ -76,6 +76,15 @@ describe('drawFirefly', () => {
     expect(fns.fill).not.toHaveBeenCalled();
   });
 
+  it('軌跡が 1 点だけのホタルは線を描かない', () => {
+    const { ctx, fns } = createMockCtx();
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, trail: [{ x: 100, y: 100 }] });
+    drawFirefly(ctx, f, 2000);
+    expect(fns.moveTo).not.toHaveBeenCalled();
+    expect(fns.stroke).not.toHaveBeenCalled();
+    expect(fns.arc).toHaveBeenCalled();
+  });
+
   it('軌跡があれば線で描く', () => {
     const { ctx, fns } = createMockCtx();
     const f = makeFirefly({ bornAt: 1000, lifeMs: 10000 });
@@ -100,6 +109,8 @@ describe('drawScene', () => {
     const { ctx, fns } = createMockCtx();
     drawScene(ctx, [], 800, 600, 2000);
     expect(fns.fillRect).toHaveBeenCalledWith(0, 0, 800, 600);
-    expect(fns.createRadialGradient).not.toHaveBeenCalled();
+    // createRadialGradient はヴィネットの1回だけで、ホタルの円は描かれない
+    expect(fns.createRadialGradient).toHaveBeenCalledTimes(1);
+    expect(fns.arc).not.toHaveBeenCalled();
   });
 });

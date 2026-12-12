@@ -90,6 +90,28 @@ describe('spawnFirefliesAlongTrail', () => {
     expect(spawned.map((f) => f.id)).toEqual([1, 2, 3]);
   });
 
+  it('複数の区間にまたがる軌跡でも等間隔に生まれる', () => {
+    const trail: TrailPoint[] = [
+      { x: 0, y: 0, t: 0 },
+      { x: 16, y: 0, t: 50 },
+      { x: 48, y: 0, t: 100 },
+    ];
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    expect(spawned).toHaveLength(3);
+    expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
+  });
+
+  it('同じ点を重ねた軌跡でも正しく生まれる', () => {
+    const trail: TrailPoint[] = [
+      { x: 0, y: 0, t: 0 },
+      { x: 0, y: 0, t: 50 },
+      { x: 48, y: 0, t: 100 },
+    ];
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    expect(spawned).toHaveLength(3);
+    expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
+  });
+
   it('短すぎる軌跡では生まれない', () => {
     const trail: TrailPoint[] = [
       { x: 0, y: 0, t: 0 },

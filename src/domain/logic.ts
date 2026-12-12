@@ -1,138 +1,124 @@
-import type { Filter, Priority, Repeat, SortKey, TagCount, Task, TaskStats } from './types';
-import { DEFAULT_LIST_ID } from './types';
+import type { Firefly, TrailPoint } from './types';
 
-const PRIORITY_ORDER: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
+// ペンタトニック（Aマイナー）。左が低く、右が高い音になる。
+export const PENTATONIC_FREQUENCIES = [220, 261.63, 293.66, 329.63, 392, 440, 523.25];
 
-// 繰り返しの次回期限を計算する（基準日がない場合は今日から）
-export function nextDueDate(base: string | undefined, repeat: Repeat, today: string): string {
-  const [y, m, d] = (base ?? today).split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  if (repeat === 'daily') date.setDate(date.getDate() + 1);
-  if (repeat === 'weekly') date.setDate(date.getDate() + 7);
-  if (repeat === 'monthly') date.setMonth(date.getMonth() + 1);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
+// ホタルが生まれる間隔（軌跡の長さあたり）
+export const SPAWN_STEP_PX = 16;
+// 1 回のなぞりで生まれる上限
+export const MAX_SPAWN_PER_EVENT = 24;
+// 1 ヒキが持つ軌跡の点の上限
+export const MAX_TRAIL_POINTS = 12;
+
+// x 座標からペンタトニックの周波数を決める（左端が低く、右端が高い）
+export function noteFrequencyForX(x: number, width: number): number {
+  if (width <= 0) return PENTATONIC_FREQUENCIES[0];
+  const clamped = Math.min(Math.max(x, 0), width);
+  const index = Math.min(
+    Math.floor((clamped / width) * PENTATONIC_FREQUENCIES.length),
+    PENTATONIC_FREQUENCIES.length - 1,
+  );
+  return PENTATONIC_FREQUENCIES[index];
 }
 
-export function todayString(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
+// 軌跡の長さから生まれるホタルの数を決める
+export function spawnCountForDistance(distancePx: number): number {
+  if (distancePx < SPAWN_STEP_PX) return 0;
+  return Math.min(Math.floor(distancePx / SPAWN_STEP_PX), MAX_SPAWN_PER_EVENT);
 }
 
-export function parseTags(input: string): string[] {
-  return [
-    ...new Set(
-      input
-        .split(/[,、，]/)
-        .map((t) => t.trim())
-        .filter((t) => t !== ''),
-    ),
-  ];
+function distance(a: TrailPoint, b: TrailPoint): number {
+  return Math.hypot(b.x - a.x, b.y - a.y);
 }
 
-// 検索の一致判定。大文字小文字を区別しない部分一致で、本文・タグ・サブタスクを対象にする
-export function matchesQuery(task: Task, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (q === '') return true;
-  if (task.text.toLowerCase().includes(q)) return true;
-  if ((task.tags ?? []).some((tag) => tag.toLowerCase().includes(q))) return true;
-  return (task.subtasks ?? []).some((s) => s.text.toLowerCase().includes(q));
-}
-
-// 統計表示用の集計。優先度とタグは未完了タスクのみを対象にする
-export function computeTaskStats(tasks: Task[], today: string, tomorrow: string): TaskStats {
-  const total = tasks.length;
-  const done = tasks.filter((t) => t.done).length;
-  const activeTasks = tasks.filter((t) => !t.done);
-  const byPriority: Record<Priority, number> = { high: 0, medium: 0, low: 0 };
-  let noPriority = 0;
-  let overdue = 0;
-  let dueToday = 0;
-  let dueTomorrow = 0;
-  const tagCounts = new Map<string, number>();
-  for (const t of activeTasks) {
-    if (t.priority) byPriority[t.priority] += 1;
-    else noPriority += 1;
-    if (t.due !== undefined && t.due < today) overdue += 1;
-    if (t.due === today) dueToday += 1;
-    if (t.due === tomorrow) dueTomorrow += 1;
-    for (const tag of t.tags ?? []) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+// 軌跡に沿ってホタルを生む。rand を渡すことでテストで再現可能にする。
+export function spawnFirefliesAlongTrail(
+  trail: TrailPoint[],
+  now: number,
+  startId: number,
+  rand: () => number,
+): { spawned: Firefly[]; nextId: number } {
+  if (trail.length === 0) return { spawned: [], nextId: startId };
+  if (trail.length === 1) {
+    return {
+      spawned: [makeFirefly(startId, trail[0].x, trail[0].y, now, rand)],
+      nextId: startId + 1,
+    };
   }
+  let total = 0;
+  const segments: { from: TrailPoint; to: TrailPoint; length: number }[] = [];
+  for (let i = 1; i < trail.length; i++) {
+    const d = distance(trail[i - 1], trail[i]);
+    // 長さ 0 の区間（同じ点を重ねた場合）は飛ばす
+    if (d > 0) segments.push({ from: trail[i - 1], to: trail[i], length: d });
+    total += d;
+  }
+  const count = spawnCountForDistance(total);
+  if (count === 0) return { spawned: [], nextId: startId };
+  const spawned: Firefly[] = [];
+  let id = startId;
+  for (let n = 0; n < count; n++) {
+    // 軌跡上に等間隔に配置する
+    const target = (total * (n + 0.5)) / count;
+    let acc = 0;
+    let px = trail[trail.length - 1].x;
+    let py = trail[trail.length - 1].y;
+    for (const segment of segments) {
+      if (acc + segment.length >= target) {
+        const ratio = (target - acc) / segment.length;
+        px = segment.from.x + (segment.to.x - segment.from.x) * ratio;
+        py = segment.from.y + (segment.to.y - segment.from.y) * ratio;
+        break;
+      }
+      acc += segment.length;
+    }
+    spawned.push(makeFirefly(id, px, py, now, rand));
+    id += 1;
+  }
+  return { spawned, nextId: id };
+}
+
+function makeFirefly(id: number, x: number, y: number, now: number, rand: () => number): Firefly {
   return {
-    total,
-    done,
-    active: activeTasks.length,
-    completionRate: total === 0 ? 0 : Math.round((done / total) * 100),
-    overdue,
-    dueToday,
-    dueTomorrow,
-    byPriority,
-    noPriority,
-    byTag: [...tagCounts.entries()]
-      .map(([tag, count]): TagCount => ({ tag, count }))
-      .sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : 1)),
+    id,
+    x: x + (rand() * 12 - 6),
+    y: y + (rand() * 12 - 6),
+    vx: rand() * 30 - 15,
+    vy: -(8 + rand() * 12),
+    size: 1.5 + rand() * 2,
+    phase: rand() * Math.PI * 2,
+    blinkSpeed: 2 + rand() * 3,
+    bornAt: now,
+    lifeMs: 6000 + rand() * 6000,
+    trail: [{ x, y }],
   };
 }
 
-export function isOverdue(task: Task, today: string): boolean {
-  return task.due !== undefined && !task.done && task.due < today;
+// ホタルを1フレーム進める。元のオブジェクトは変更しない。
+export function stepFirefly(f: Firefly, dtMs: number, now: number, rand: () => number): Firefly {
+  const dtSec = Math.max(dtMs, 0) / 1000;
+  // ゆらぎ（サイン波で左右に漂う）と、ゆっくり上に浮く力
+  const wobble = Math.sin((now / 1000) * f.blinkSpeed + f.phase) * 6;
+  const vx = f.vx + wobble * dtSec + (rand() * 4 - 2) * dtSec;
+  const vy = Math.max(f.vy - 3 * dtSec, -30);
+  const x = f.x + vx * dtSec;
+  const y = f.y + vy * dtSec;
+  const trail = [...f.trail, { x, y }].slice(-MAX_TRAIL_POINTS);
+  return { ...f, x, y, vx, vy, trail };
 }
 
-export function isDueToday(task: Task, today: string): boolean {
-  return task.due !== undefined && !task.done && task.due === today;
+// 寿命内かどうか
+export function isAlive(f: Firefly, now: number): boolean {
+  return now - f.bornAt < f.lifeMs;
 }
 
-export function isDueTomorrow(task: Task, tomorrow: string): boolean {
-  return task.due !== undefined && !task.done && task.due === tomorrow;
-}
-
-// 「今日のタスク」: 期限切れを含む、今日以前が期限の未完了タスク
-export function isTodayTask(task: Task, today: string): boolean {
-  return !task.done && task.due !== undefined && task.due <= today;
-}
-
-export interface TaskFilterCriteria {
-  activeListId: string;
-  todayOnly: boolean;
-  filter: Filter;
-  query: string;
-  tagFilter: string;
-  today: string;
-}
-
-// 表示用の一覧を作る絞り込み（並び替えは含まない）。手動並び替えの対象判定にも同じ条件を使う
-export function filterTasks(tasks: Task[], criteria: TaskFilterCriteria): Task[] {
-  const { activeListId, todayOnly, filter, query, tagFilter, today } = criteria;
-  return tasks
-    .filter((t) => activeListId === 'all' || (t.listId ?? DEFAULT_LIST_ID) === activeListId)
-    .filter((t) => !todayOnly || isTodayTask(t, today))
-    .filter((t) => {
-      if (filter === 'active') return !t.done;
-      if (filter === 'done') return t.done;
-      return true;
-    })
-    .filter((t) => matchesQuery(t, query))
-    .filter((t) => tagFilter === '' || (t.tags ?? []).includes(tagFilter));
-}
-
-// 並び替えの比較。ピン留めしたタスクは並び順によらず先頭側に表示する
-export function compareTasks(a: Task, b: Task, sort: SortKey): number {
-  const pinDiff = Number(b.pinned ?? false) - Number(a.pinned ?? false);
-  if (pinDiff !== 0) return pinDiff;
-  if (sort === 'manual') return 0;
-  if (sort === 'due') {
-    if (a.due === undefined && b.due === undefined) return 0;
-    if (a.due === undefined) return 1;
-    if (b.due === undefined) return -1;
-    return a.due < b.due ? -1 : a.due > b.due ? 1 : 0;
-  }
-  if (sort === 'priority') {
-    const pa = a.priority === undefined ? 3 : PRIORITY_ORDER[a.priority];
-    const pb = b.priority === undefined ? 3 : PRIORITY_ORDER[b.priority];
-    return pa - pb;
-  }
-  return 0;
+// その瞬間の明るさ（0〜1）。明滅と、生まれ際・消え際のフェードを掛け合わせる。
+export function glowAt(f: Firefly, now: number): number {
+  const age = now - f.bornAt;
+  if (age < 0 || age >= f.lifeMs) return 0;
+  const blink = (Math.sin((now / 1000) * f.blinkSpeed + f.phase) + 1) / 2;
+  const shaped = blink * blink;
+  const fadeIn = Math.min(age / 600, 1);
+  const fadeOut = Math.min((f.lifeMs - age) / 2000, 1);
+  return shaped * fadeIn * fadeOut;
 }

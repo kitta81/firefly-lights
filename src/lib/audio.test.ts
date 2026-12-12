@@ -69,6 +69,14 @@ describe('createTonePlayer', () => {
     expect(osc.start).toHaveBeenCalled();
   });
 
+  it('AudioContext が動作中なら resume は何もしない', () => {
+    const { FakeAudioContext } = makeFakeAudioContext('running');
+    vi.stubGlobal('AudioContext', FakeAudioContext);
+    const player = createTonePlayer();
+    expect(() => player.resume()).not.toThrow();
+    player.play(440);
+  });
+
   it('AudioContext が停止中なら resume で再開する', () => {
     const { FakeAudioContext } = makeFakeAudioContext('suspended');
     const resume = vi.fn();
@@ -79,6 +87,24 @@ describe('createTonePlayer', () => {
     const player = createTonePlayer();
     player.resume();
     expect(resume).toHaveBeenCalled();
+  });
+
+  it('2 回鳴らすときは同じ AudioContext を使い回す', () => {
+    const { FakeAudioContext, osc } = makeFakeAudioContext('running');
+    vi.stubGlobal('AudioContext', FakeAudioContext);
+    const player = createTonePlayer();
+    player.play(440);
+    player.play(523.25);
+    expect(osc.start).toHaveBeenCalledTimes(2);
+  });
+
+  it('AudioContext がなく webkitAudioContext があればそちらを使う', () => {
+    const { FakeAudioContext, osc } = makeFakeAudioContext('running');
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', FakeAudioContext);
+    const player = createTonePlayer();
+    player.play(440);
+    expect(osc.start).toHaveBeenCalled();
   });
 
   it('AudioContext がない環境でも例外を投げない', () => {

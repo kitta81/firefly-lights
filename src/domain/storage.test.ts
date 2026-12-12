@@ -1,10 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import {
-  SETTINGS_KEY,
-  SETTINGS_SCHEMA_VERSION,
-  loadSettings,
-  saveSettings,
-} from './storage';
+import { SETTINGS_KEY, SETTINGS_SCHEMA_VERSION, loadSettings, saveSettings } from './storage';
 
 beforeEach(() => {
   localStorage.clear();

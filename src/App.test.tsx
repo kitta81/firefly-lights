@@ -34,8 +34,8 @@ describe('App', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    HTMLCanvasElement.prototype.getContext = vi.fn(
-      () => createMockCtx(),
+    HTMLCanvasElement.prototype.getContext = vi.fn(() =>
+      createMockCtx(),
     ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
     window.requestAnimationFrame = vi.fn(() => 1) as unknown as typeof window.requestAnimationFrame;
     window.cancelAnimationFrame = vi.fn();
@@ -63,7 +63,9 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Firefly Lights' })).toBeInTheDocument();
     expect(screen.getByText('ヒカリのモリ')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'ナゾると ホタルが 生まれる キャンバス' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'ナゾると ホタルが 生まれる キャンバス' }),
+    ).toBeInTheDocument();
   });
 
   it('サウンドのオン・オフを切り替えられる', async () => {
