@@ -1,8 +1,8 @@
 # Firefly Lights
 
-![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkitta81%2Ftodo-app%2Fmetrics%2Fmetrics%2Fbadge.json)
+![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkitta81%2Ffirefly-lights%2Fmetrics%2Fmetrics%2Fbadge.json)
 
-React + Vite + TypeScript で作ったシンプルなFirefly Lights。タスクはブラウザの localStorage に保存され、再読み込み後も残ります。
+画面をなぞるとホタルが生まれ、光と音が重なるインタラクティブ作品「光の森」。なぞった軌跡に沿ってホタルが舞い、ふわりと漂いながら明滅して、ゆっくり消えていく。バックエンドはなく、保存するのはサウンド設定のみ。
 
 ## 開発ルール
 開発の進め方・規約は [AGENTS.md](AGENTS.md) にまとめています。作業前に必ず目を通してください。タスク別の手順書は [docs/skills/](docs/skills/) にあります。
@@ -19,9 +19,11 @@ React + Vite + TypeScript で作ったシンプルなFirefly Lights。タスク�
 - `npm run test:e2e` — E2Eテスト（Playwright、要ブラウザ）
 
 ## 機能
-- タスクの追加・完了・削除、フィルタ（すべて／未完了／完了済み）、完了の一括削除
-- タスクの編集と並び替え、期限と優先度（期限切れ表示つき）
-- localStorage への自動保存、ダークモード、PWA（ホーム画面に追加可能）
+- マウス／タッチでなぞると、軌跡に沿ってホタルが生まれる（16px ごと、1 回のなぞりで最大 24 ヒキ）
+- ホタルはふわりと漂いながら光って明滅し、ゆっくり消えていく。光の残像（トレイル）も描く
+- なぞると Web Audio でペンタトニックの短いトーンが重なる。サウンドのオン・オフ切替あり
+- 背景は暗い森（深い緑〜黒のグラデーション、木々のシルエット、ヴィネット）
+- サウンド設定のみ localStorage に保存。PWA（ホーム画面に追加可能）
 
 ## リリース
 - バージョン管理と変更履歴（CHANGELOG）の生成には release-please を使用する
