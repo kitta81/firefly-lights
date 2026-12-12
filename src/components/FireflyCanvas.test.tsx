@@ -186,4 +186,59 @@ describe('FireflyCanvas', () => {
     rerender(<FireflyCanvas soundOn={false} clearSignal={1} onCountChange={onCountChange} />);
     expect(onCountChange).toHaveBeenLastCalledWith(0);
   });
+
+  it('寿命を迎えてホタルが消えると、減った数が通知される', () => {
+    const onCountChange = vi.fn();
+    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    expect(onCountChange).toHaveBeenCalledWith(1);
+    onCountChange.mockClear();
+    expect(rafCallback).not.toBeNull();
+    // 寿命は最大12秒のため、13秒先のフレームではホタルは消えている
+    rafCallback?.(performance.now() + 13000);
+    expect(onCountChange).toHaveBeenLastCalledWith(0);
+  });
+
+  it('クリア後に onCountChange の関数が変わってもホタルは消えない', () => {
+    const firstOnCountChange = vi.fn();
+    const secondOnCountChange = vi.fn();
+    const { rerender } = render(
+      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={firstOnCountChange} />,
+    );
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    rerender(
+      <FireflyCanvas soundOn={false} clearSignal={1} onCountChange={firstOnCountChange} />,
+    );
+    expect(firstOnCountChange).toHaveBeenLastCalledWith(0);
+    // クリア後に1ヒキ生む
+    fireEvent.pointerDown(canvas, { clientX: 200, clientY: 100 });
+    expect(firstOnCountChange).toHaveBeenLastCalledWith(1);
+    // clearSignal は同じままでコールバックの関数だけを差し替える
+    rerender(
+      <FireflyCanvas soundOn={false} clearSignal={1} onCountChange={secondOnCountChange} />,
+    );
+    expect(secondOnCountChange).not.toHaveBeenCalled();
+    // さらに1ヒキ生むと、消えずに残った1ヒキと合わせて2ヒキになる
+    fireEvent.pointerDown(canvas, { clientX: 300, clientY: 100 });
+    expect(secondOnCountChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it('onCountChange が変わった後に生まれたホタルの数が、新しいコールバックに通知される', () => {
+    const firstOnCountChange = vi.fn();
+    const secondOnCountChange = vi.fn();
+    const { rerender } = render(
+      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={firstOnCountChange} />,
+    );
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    expect(firstOnCountChange).toHaveBeenCalledWith(1);
+    rerender(
+      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={secondOnCountChange} />,
+    );
+    fireEvent.pointerDown(canvas, { clientX: 200, clientY: 100 });
+    expect(secondOnCountChange).toHaveBeenLastCalledWith(2);
+    expect(firstOnCountChange).not.toHaveBeenCalledTimes(2);
+  });
 });
