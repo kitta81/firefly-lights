@@ -23,6 +23,11 @@ export function FireflyCanvas({ soundOn, clearSignal, onCountChange }: FireflyCa
     soundOnRef.current = soundOn;
   }, [soundOn]);
 
+  const onCountChangeRef = useRef(onCountChange);
+  useEffect(() => {
+    onCountChangeRef.current = onCountChange;
+  }, [onCountChange]);
+
   const getPlayer = (): TonePlayer => {
     if (playerRef.current === null) {
       playerRef.current = createTonePlayer();
@@ -34,8 +39,8 @@ export function FireflyCanvas({ soundOn, clearSignal, onCountChange }: FireflyCa
   useEffect(() => {
     if (clearSignal === 0) return;
     firefliesRef.current = [];
-    onCountChange?.(0);
-  }, [clearSignal, onCountChange]);
+    onCountChangeRef.current?.(0);
+  }, [clearSignal]);
 
   // サイズ調整とアニメーションループ
   useEffect(() => {
@@ -53,9 +58,14 @@ export function FireflyCanvas({ soundOn, clearSignal, onCountChange }: FireflyCa
     const tick = (now: number) => {
       const dt = Math.min(now - last, 100);
       last = now;
+      const prevCount = firefliesRef.current.length;
       firefliesRef.current = firefliesRef.current
         .map((f) => stepFirefly(f, dt, now, Math.random))
         .filter((f) => isAlive(f, now));
+      const nextCount = firefliesRef.current.length;
+      if (prevCount !== nextCount) {
+        onCountChangeRef.current?.(nextCount);
+      }
       const ctx = canvas.getContext('2d');
       if (ctx !== null) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -91,7 +101,7 @@ export function FireflyCanvas({ soundOn, clearSignal, onCountChange }: FireflyCa
     nextIdRef.current = nextId;
     if (spawned.length === 0) return;
     firefliesRef.current = [...firefliesRef.current, ...spawned];
-    onCountChange?.(firefliesRef.current.length);
+    onCountChangeRef.current?.(firefliesRef.current.length);
     if (soundOnRef.current) {
       getPlayer().resume();
       const width = canvasRef.current?.clientWidth ?? 0;
