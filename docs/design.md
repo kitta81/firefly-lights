@@ -6,19 +6,20 @@
 
 - シングルページアプリケーション（SPA）。ビルド成果物は静的ファイルのみで、GitHub Pages（`/firefly-lights/`）から配信される。バックエンドはない
 - 技術構成: React 19 + Vite 6 + TypeScript（strict）。UI ライブラリは Mantine v9 で、独自 CSS は持たない方針。描画は Canvas 2D で行う（WebGL は使わない）
-- 保存するのは設定（サウンドのオン・オフ）のみで、localStorage に置く。外部サービスとの通信は行わない
+- 保存するのは設定（サウンドのオン・オフとホタルの色）のみで、localStorage に置く。外部サービスとの通信は行わない
 
 ## 2. 主要モジュールと責務
 
-| ファイル | 主な要素 | 責務 |
-| --- | --- | --- |
-| `src/domain/types.ts` | `Firefly` / `TrailPoint` / `FireflySettings` | ホタル・軌跡・設定のデータの形の定義 |
-| `src/domain/logic.ts` | `noteFrequencyForX` / `spawnCountForDistance` / `spawnFirefliesAlongTrail` / `stepFirefly` / `isAlive` / `glowAt` | 音階の決定、軌跡からの生成、移動、寿命判定、明るさの計算。すべて純粋関数で、乱数は引数で渡す |
-| `src/domain/render.ts` | `drawBackground` / `drawFirefly` / `drawScene` | 背景（夜の森）とホタルの描画。Canvas の描画命令だけを担う |
-| `src/domain/storage.ts` | `loadSettings` / `saveSettings` | 設定の localStorage との読み書き、スキーマの検証 |
-| `src/lib/audio.ts` | `createTonePlayer` | Web Audio でのトーン再生。AudioContext の遅延生成とミュートを担う |
-| `src/components/FireflyCanvas.tsx` | `FireflyCanvas` | 全画面キャンバス。ポインター操作からの生成、requestAnimationFrame による移動と描画のループ、クリア信号の受け取り |
-| `src/App.tsx` | `App` コンポーネント | 組み立て専用。サウンド設定・ホタル数・クリア信号の状態と、タイトル・ボタンの UI だけを持つ |
+| ファイル                           | 主な要素                                                                                                          | 責務                                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/domain/types.ts`              | `Firefly` / `TrailPoint` / `FireflySettings`                                                                      | ホタル・軌跡・設定のデータの形の定義                                                                             |
+| `src/domain/colors.ts`             | `FIREFLY_COLORS` / `FIREFLY_COLOR_IDS` / `isFireflyColorId`                                                       | ホタルの色のプリセット（4色）と ID の検証                                                                        |
+| `src/domain/logic.ts`              | `noteFrequencyForX` / `spawnCountForDistance` / `spawnFirefliesAlongTrail` / `stepFirefly` / `isAlive` / `glowAt` | 音階の決定、軌跡からの生成、移動、寿命判定、明るさの計算。すべて純粋関数で、乱数は引数で渡す                     |
+| `src/domain/render.ts`             | `drawBackground` / `drawFirefly` / `drawScene`                                                                    | 背景（夜の森）とホタルの描画。Canvas の描画命令だけを担う                                                        |
+| `src/domain/storage.ts`            | `loadSettings` / `saveSettings`                                                                                   | 設定の localStorage との読み書き、スキーマの検証                                                                 |
+| `src/lib/audio.ts`                 | `createTonePlayer`                                                                                                | Web Audio でのトーン再生。AudioContext の遅延生成とミュートを担う                                                |
+| `src/components/FireflyCanvas.tsx` | `FireflyCanvas`                                                                                                   | 全画面キャンバス。ポインター操作からの生成、requestAnimationFrame による移動と描画のループ、クリア信号の受け取り |
+| `src/App.tsx`                      | `App` コンポーネント                                                                                              | 組み立て専用。サウンド設定・ホタルの色・ホタル数・クリア信号の状態と、タイトル・ボタンの UI だけを持つ           |
 
 - `src/main.tsx`: エントリポイント。Mantine のスタイルを読み込み、`App` を `React.StrictMode` で描画する
 - テスト: `src/App.test.tsx`（画面を通した統合テスト）と、対象モジュールの隣に同居させた単体テスト（`src/domain/*.test.ts`、`src/lib/*.test.ts`、`src/components/*.test.tsx`）
@@ -29,7 +30,8 @@
 ## 3. 状態管理と描画
 
 - ホタルの一覧は React の state ではなく `useRef` で持つ。毎フレーム変わるデータを state に入れると再レンダリングが走り続けるため
-- React の state に置くのは、サウンドのオン・オフ、ホタルの数（表示用）、クリア信号だけとする
+- React の state に置くのは、サウンドのオン・オフ、ホタルの色、ホタルの数（表示用）、クリア信号だけとする
+- ホタルの色は `colorId` として設定に持ち、`FireflyCanvas` には ref 経由で渡す（描画ループの中で最新の色を使うため）。色を変えても、すでに画面にいるホタルの色は変わらない
 - アニメーションは `requestAnimationFrame` のループで回す。1フレームで、ホタルを進めて寿命切れを除き、背景とホタルを描き直す。フレーム間隔は最大 100ms に丸める（タブ復帰時の大きな飛びを防ぐ）
 - キャンバスのサイズは CSS ピクセルで扱い、`devicePixelRatio`（上限 2）で `setTransform` して描く。リサイズ時にサイズを更新する
 - ポインター操作は `pointerdown` / `pointermove` / `pointerup` / `pointerleave` / `pointercancel` で扱う。タッチでのスクロールを防ぐため `touch-action: none` を指定する
@@ -38,8 +40,8 @@
 
 ### スキーマ移行の方式
 
-- 保存データにはバージョン番号を持たせ、現行は v1（`SETTINGS_SCHEMA_VERSION = 1`）。保存するのはサウンド設定のみ
-- 読み込み時にバージョンが違う・壊れているデータは既定に戻す。旧形式のデータはこのアプリには存在しない（初版のため）
+- 保存データにはバージョン番号を持たせ、現行は v2（`SETTINGS_SCHEMA_VERSION = 2`）。保存するのはサウンド設定とホタルの色
+- v1（サウンド設定のみ）のデータは、サウンド設定を引き継いで色を既定（ミドリ）にする移行を行う。バージョンが違う・壊れているデータは既定に戻す
 - 形式を変えるときの作法（バージョン引き上げ・移行テスト）は [AGENTS.md](../AGENTS.md) の「スキーマ変更の作法」に従う
 
 ## 4. テスト構成
@@ -53,15 +55,15 @@
 
 ## 5. CI/CD とリリース
 
-| ワークフロー | トリガー | 内容 |
-| --- | --- | --- |
-| CI（`ci.yml`） | PR | npm audit（high 以上で失敗）、型チェック、Lint、カバレッジ付き単体テスト、ビルド、E2E。カバレッジレポートをアーティファクトに保存 |
-| CodeQL（`codeql.yml`） | PR 等 | 静的解析 |
-| PR プレビュー（`preview.yml`） | PR | プレビューを gh-pages の `pr-preview` 配下へデプロイし、URL を PR にコメントする。PR クローズ時に削除 |
-| Deploy（`deploy.yml`） | main への push | ビルドし、gh-pages ブランチへ配信する（`pr-preview` は保持） |
-| Release Please（`release-please.yml`） | main への push | リリース PR の作成・更新 |
-| Metrics（`metrics.yml`） | main への push | テスト数とカバレッジを計測し、metrics ブランチの履歴へ追記する（下記「テスト・カバレッジ履歴」参照） |
-| Uptime（`uptime.yml`） | 30分間隔（schedule）・手動 | 公開サイト1つの死活監視。ダウン検知で Issue を自動作成し、復旧で自動クローズする（下記「死活監視」参照） |
+| ワークフロー                           | トリガー                   | 内容                                                                                                                              |
+| -------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| CI（`ci.yml`）                         | PR                         | npm audit（high 以上で失敗）、型チェック、Lint、カバレッジ付き単体テスト、ビルド、E2E。カバレッジレポートをアーティファクトに保存 |
+| CodeQL（`codeql.yml`）                 | PR 等                      | 静的解析                                                                                                                          |
+| PR プレビュー（`preview.yml`）         | PR                         | プレビューを gh-pages の `pr-preview` 配下へデプロイし、URL を PR にコメントする。PR クローズ時に削除                             |
+| Deploy（`deploy.yml`）                 | main への push             | ビルドし、gh-pages ブランチへ配信する（`pr-preview` は保持）                                                                      |
+| Release Please（`release-please.yml`） | main への push             | リリース PR の作成・更新                                                                                                          |
+| Metrics（`metrics.yml`）               | main への push             | テスト数とカバレッジを計測し、metrics ブランチの履歴へ追記する（下記「テスト・カバレッジ履歴」参照）                              |
+| Uptime（`uptime.yml`）                 | 30分間隔（schedule）・手動 | 公開サイト1つの死活監視。ダウン検知で Issue を自動作成し、復旧で自動クローズする（下記「死活監視」参照）                          |
 
 - CI の Node バージョンは `.node-version` で固定し、各ワークフローは `node-version-file` でそれを参照する（正は `.node-version` の 22）
 - 依存パッケージの更新は Dependabot が自動で PR を作る
