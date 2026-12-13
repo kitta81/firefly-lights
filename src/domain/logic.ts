@@ -1,4 +1,5 @@
 import type { Firefly, TrailPoint } from './types';
+import type { FireflyColorId } from './colors';
 
 // ペンタトニック（Aマイナー）。左が低く、右が高い音になる。
 export const PENTATONIC_FREQUENCIES = [220, 261.63, 293.66, 329.63, 392, 440, 523.25];
@@ -37,11 +38,12 @@ export function spawnFirefliesAlongTrail(
   now: number,
   startId: number,
   rand: () => number,
+  colorId: FireflyColorId,
 ): { spawned: Firefly[]; nextId: number } {
   if (trail.length === 0) return { spawned: [], nextId: startId };
   if (trail.length === 1) {
     return {
-      spawned: [makeFirefly(startId, trail[0].x, trail[0].y, now, rand)],
+      spawned: [makeFirefly(startId, trail[0].x, trail[0].y, now, rand, colorId)],
       nextId: startId + 1,
     };
   }
@@ -72,13 +74,20 @@ export function spawnFirefliesAlongTrail(
       }
       acc += segment.length;
     }
-    spawned.push(makeFirefly(id, px, py, now, rand));
+    spawned.push(makeFirefly(id, px, py, now, rand, colorId));
     id += 1;
   }
   return { spawned, nextId: id };
 }
 
-function makeFirefly(id: number, x: number, y: number, now: number, rand: () => number): Firefly {
+function makeFirefly(
+  id: number,
+  x: number,
+  y: number,
+  now: number,
+  rand: () => number,
+  colorId: FireflyColorId,
+): Firefly {
   return {
     id,
     x: x + (rand() * 12 - 6),
@@ -90,6 +99,7 @@ function makeFirefly(id: number, x: number, y: number, now: number, rand: () => 
     blinkSpeed: 2 + rand() * 3,
     bornAt: now,
     lifeMs: 6000 + rand() * 6000,
+    colorId,
     trail: [{ x, y }],
   };
 }

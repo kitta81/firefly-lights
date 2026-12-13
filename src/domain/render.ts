@@ -1,4 +1,5 @@
 import { glowAt } from './logic';
+import { FIREFLY_COLORS } from './colors';
 import type { Firefly } from './types';
 
 // 夜の森の背景を描く。木々のシルエットは位置を固定し、描くたびに同じ形にする。
@@ -40,10 +41,13 @@ export function drawBackground(ctx: CanvasRenderingContext2D, width: number, hei
   ctx.fillRect(0, 0, width, height);
 }
 
-// ホタル1ヒキを描く。軌跡の線、光の輪、芯の順に重ねる。
+// ホタル1ヒキを描く。軌跡の線、光の輪、芯の順に重ねる。色はホタルが持つ色を使う。
 export function drawFirefly(ctx: CanvasRenderingContext2D, f: Firefly, now: number): void {
   const glow = glowAt(f, now);
   if (glow <= 0) return;
+  const color = FIREFLY_COLORS[f.colorId];
+  const [haloR, haloG, haloB] = color.halo;
+  const [coreR, coreG, coreB] = color.core;
 
   // 軌跡（残像）の線。古いほど薄くする。
   if (f.trail.length > 1) {
@@ -52,7 +56,7 @@ export function drawFirefly(ctx: CanvasRenderingContext2D, f: Firefly, now: numb
     for (let i = 1; i < f.trail.length; i++) {
       ctx.lineTo(f.trail[i].x, f.trail[i].y);
     }
-    ctx.strokeStyle = `rgba(190, 255, 120, ${(glow * 0.4).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${haloR}, ${haloG}, ${haloB}, ${(glow * 0.4).toFixed(3)})`;
     ctx.lineWidth = Math.max(f.size * 0.6, 0.5);
     ctx.stroke();
   }
@@ -60,15 +64,15 @@ export function drawFirefly(ctx: CanvasRenderingContext2D, f: Firefly, now: numb
   // 光の輪
   const radius = f.size * 6;
   const halo = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, radius);
-  halo.addColorStop(0, `rgba(190, 255, 120, ${(glow * 0.9).toFixed(3)})`);
-  halo.addColorStop(1, 'rgba(190, 255, 120, 0)');
+  halo.addColorStop(0, `rgba(${haloR}, ${haloG}, ${haloB}, ${(glow * 0.9).toFixed(3)})`);
+  halo.addColorStop(1, `rgba(${haloR}, ${haloG}, ${haloB}, 0)`);
   ctx.fillStyle = halo;
   ctx.beginPath();
   ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
   ctx.fill();
 
   // 芯
-  ctx.fillStyle = `rgba(230, 255, 170, ${glow.toFixed(3)})`;
+  ctx.fillStyle = `rgba(${coreR}, ${coreG}, ${coreB}, ${glow.toFixed(3)})`;
   ctx.beginPath();
   ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
   ctx.fill();

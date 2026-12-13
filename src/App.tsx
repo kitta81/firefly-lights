@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { Box, Button, Group, MantineProvider, Stack, Text, Title } from '@mantine/core';
+import {
+  Box,
+  Button,
+  Group,
+  MantineProvider,
+  SegmentedControl,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
+import { FIREFLY_COLORS, FIREFLY_COLOR_IDS, isFireflyColorId } from './domain/colors';
+import type { FireflyColorId } from './domain/colors';
 import { loadSettings, saveSettings } from './domain/storage';
 import { FireflyCanvas } from './components/FireflyCanvas';
 
@@ -7,13 +18,20 @@ import { FireflyCanvas } from './components/FireflyCanvas';
 // 表示ラベルには漢字を使わない（フォントの都合。pomodoro-timer と同じルール）。
 export default function App() {
   const [soundOn, setSoundOn] = useState(() => loadSettings().soundOn);
+  const [colorId, setColorId] = useState<FireflyColorId>(() => loadSettings().colorId);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
 
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    saveSettings({ soundOn: next });
+    saveSettings({ soundOn: next, colorId });
+  };
+
+  const handleColorChange = (value: string) => {
+    if (!isFireflyColorId(value)) return;
+    setColorId(value);
+    saveSettings({ soundOn, colorId: value });
   };
 
   const handleClear = () => {
@@ -25,7 +43,12 @@ export default function App() {
     <MantineProvider forceColorScheme="dark">
       <Box pos="relative" h="100dvh" style={{ overflow: 'hidden', background: '#010604' }}>
         <Box pos="absolute" inset={0}>
-          <FireflyCanvas soundOn={soundOn} clearSignal={clearSignal} onCountChange={setCount} />
+          <FireflyCanvas
+            colorId={colorId}
+            soundOn={soundOn}
+            clearSignal={clearSignal}
+            onCountChange={setCount}
+          />
         </Box>
         <Box pos="absolute" top={0} left={0} right={0} p="md" style={{ pointerEvents: 'none' }}>
           <Group justify="space-between" align="flex-start">
@@ -38,6 +61,16 @@ export default function App() {
               </Text>
             </Stack>
             <Group gap="xs" style={{ pointerEvents: 'auto' }}>
+              <SegmentedControl
+                size="sm"
+                value={colorId}
+                onChange={handleColorChange}
+                aria-label="ホタルの イロ"
+                data={FIREFLY_COLOR_IDS.map((id) => ({
+                  label: FIREFLY_COLORS[id].label,
+                  value: id,
+                }))}
+              />
               <Button
                 variant="default"
                 size="sm"

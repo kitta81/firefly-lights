@@ -1,23 +1,34 @@
 import { useEffect, useRef } from 'react';
 import { drawScene } from '../domain/render';
 import { isAlive, noteFrequencyForX, spawnFirefliesAlongTrail, stepFirefly } from '../domain/logic';
+import type { FireflyColorId } from '../domain/colors';
 import type { Firefly, TrailPoint } from '../domain/types';
 import { createTonePlayer, type TonePlayer } from '../lib/audio';
 
 type FireflyCanvasProps = {
+  colorId: FireflyColorId;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
 };
 
 // 画面いっぱいのキャンバス。なぞるとホタルが生まれ、アニメーションで漂う。
-export function FireflyCanvas({ soundOn, clearSignal, onCountChange }: FireflyCanvasProps) {
+export function FireflyCanvas({
+  colorId,
+  soundOn,
+  clearSignal,
+  onCountChange,
+}: FireflyCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const firefliesRef = useRef<Firefly[]>([]);
   const nextIdRef = useRef(1);
   const drawingRef = useRef(false);
   const lastPointRef = useRef<TrailPoint | null>(null);
   const playerRef = useRef<TonePlayer | null>(null);
+  const colorIdRef = useRef(colorId);
+  useEffect(() => {
+    colorIdRef.current = colorId;
+  }, [colorId]);
   const soundOnRef = useRef(soundOn);
   useEffect(() => {
     soundOnRef.current = soundOn;
@@ -97,6 +108,7 @@ export function FireflyCanvas({ soundOn, clearSignal, onCountChange }: FireflyCa
       now,
       nextIdRef.current,
       Math.random,
+      colorIdRef.current,
     );
     nextIdRef.current = nextId;
     if (spawned.length === 0) return;
