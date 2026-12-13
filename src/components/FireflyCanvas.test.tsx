@@ -92,6 +92,20 @@ describe('FireflyCanvas', () => {
     expect(mockCtx.arc.mock.calls.length).toBeGreaterThan(0);
   });
 
+  it('色を変えた後に生まれたホタルは新しい色になる', () => {
+    const { rerender } = render(
+      <FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} />,
+    );
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    rerender(<FireflyCanvas colorId="pink" soundOn={false} clearSignal={0} />);
+    fireEvent.pointerDown(canvas, { clientX: 300, clientY: 100 });
+    expect(rafCallback).not.toBeNull();
+    // 1フレーム進めると両方のホタルの軌跡が2点になり、後に生まれたホタルの色で線が描かれる
+    rafCallback?.(performance.now() + 1000);
+    expect(mockCtx.strokeStyle).toContain('255, 170, 220');
+  });
+
   it('選んだ色でホタルが生まれる', () => {
     render(<FireflyCanvas colorId="ao" soundOn={false} clearSignal={0} />);
     const canvas = screen.getByRole('img');

@@ -25,10 +25,6 @@ export function FireflyCanvas({
   const drawingRef = useRef(false);
   const lastPointRef = useRef<TrailPoint | null>(null);
   const playerRef = useRef<TonePlayer | null>(null);
-  const colorIdRef = useRef(colorId);
-  useEffect(() => {
-    colorIdRef.current = colorId;
-  }, [colorId]);
   const soundOnRef = useRef(soundOn);
   useEffect(() => {
     soundOnRef.current = soundOn;
@@ -108,7 +104,7 @@ export function FireflyCanvas({
       now,
       nextIdRef.current,
       Math.random,
-      colorIdRef.current,
+      colorId,
     );
     nextIdRef.current = nextId;
     if (spawned.length === 0) return;
