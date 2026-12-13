@@ -66,21 +66,21 @@ describe('FireflyCanvas', () => {
   });
 
   it('キャンバスが表示される', () => {
-    render(<FireflyCanvas soundOn={true} clearSignal={0} />);
+    render(<FireflyCanvas colorId="midori" soundOn={true} clearSignal={0} />);
     expect(
       screen.getByRole('img', { name: 'ナゾると ホタルが 生まれる キャンバス' }),
     ).toBeInTheDocument();
   });
 
   it('アニメーションのフレームで背景が描かれる', () => {
-    render(<FireflyCanvas soundOn={true} clearSignal={0} />);
+    render(<FireflyCanvas colorId="midori" soundOn={true} clearSignal={0} />);
     expect(rafCallback).not.toBeNull();
     rafCallback?.(1000);
     expect(mockCtx.fillRect).toHaveBeenCalled();
   });
 
   it('生まれたホタルは次のフレームで移動して描かれる', () => {
-    render(<FireflyCanvas soundOn={false} clearSignal={0} />);
+    render(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} />);
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     mockCtx.fillRect.mockClear();
@@ -92,9 +92,19 @@ describe('FireflyCanvas', () => {
     expect(mockCtx.arc.mock.calls.length).toBeGreaterThan(0);
   });
 
+  it('選んだ色でホタルが生まれる', () => {
+    render(<FireflyCanvas colorId="ao" soundOn={false} clearSignal={0} />);
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    expect(rafCallback).not.toBeNull();
+    // 1フレーム進めると軌跡が2点になり、選んだ色で線が描かれる
+    rafCallback?.(performance.now() + 1000);
+    expect(mockCtx.strokeStyle).toContain('120, 200, 255');
+  });
+
   it('なぞるとホタルが生まれ、数が通知される', () => {
     const onCountChange = vi.fn();
-    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    render(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     fireEvent.pointerMove(canvas, { clientX: 200, clientY: 100 });
@@ -105,7 +115,7 @@ describe('FireflyCanvas', () => {
 
   it('タップだけでもホタルが生まれる', () => {
     const onCountChange = vi.fn();
-    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    render(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     expect(onCountChange).toHaveBeenCalledWith(1);
@@ -113,7 +123,7 @@ describe('FireflyCanvas', () => {
 
   it('なぞる距離が短いときは新しく生まれない', () => {
     const onCountChange = vi.fn();
-    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    render(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     expect(onCountChange).toHaveBeenCalledWith(1);
@@ -126,7 +136,7 @@ describe('FireflyCanvas', () => {
     HTMLCanvasElement.prototype.getContext = vi.fn(
       () => null,
     ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
-    render(<FireflyCanvas soundOn={false} clearSignal={0} />);
+    render(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} />);
     expect(rafCallback).not.toBeNull();
     expect(() => rafCallback?.(performance.now() + 1000)).not.toThrow();
     expect(mockCtx.fillRect).not.toHaveBeenCalled();
@@ -157,7 +167,7 @@ describe('FireflyCanvas', () => {
       createGain = vi.fn(() => gainNode);
     }
     vi.stubGlobal('AudioContext', FakeAudioContext);
-    render(<FireflyCanvas soundOn={true} clearSignal={0} />);
+    render(<FireflyCanvas colorId="midori" soundOn={true} clearSignal={0} />);
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     expect(osc.start).toHaveBeenCalled();
@@ -166,7 +176,7 @@ describe('FireflyCanvas', () => {
 
   it('ポインターを離した後の移動では生まれない', () => {
     const onCountChange = vi.fn();
-    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    render(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     fireEvent.pointerUp(canvas, { clientX: 100, clientY: 100 });
@@ -178,18 +188,18 @@ describe('FireflyCanvas', () => {
   it('クリア信号が増えるとホタルが消えて数が 0 になる', () => {
     const onCountChange = vi.fn();
     const { rerender } = render(
-      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />,
+      <FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={onCountChange} />,
     );
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     expect(onCountChange).toHaveBeenCalledWith(1);
-    rerender(<FireflyCanvas soundOn={false} clearSignal={1} onCountChange={onCountChange} />);
+    rerender(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={1} onCountChange={onCountChange} />);
     expect(onCountChange).toHaveBeenLastCalledWith(0);
   });
 
   it('寿命を迎えてホタルが消えると、減った数が通知される', () => {
     const onCountChange = vi.fn();
-    render(<FireflyCanvas soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
+    render(<FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={onCountChange} />);
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     expect(onCountChange).toHaveBeenCalledWith(1);
@@ -204,12 +214,12 @@ describe('FireflyCanvas', () => {
     const firstOnCountChange = vi.fn();
     const secondOnCountChange = vi.fn();
     const { rerender } = render(
-      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={firstOnCountChange} />,
+      <FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={firstOnCountChange} />,
     );
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     rerender(
-      <FireflyCanvas soundOn={false} clearSignal={1} onCountChange={firstOnCountChange} />,
+      <FireflyCanvas colorId="midori" soundOn={false} clearSignal={1} onCountChange={firstOnCountChange} />,
     );
     expect(firstOnCountChange).toHaveBeenLastCalledWith(0);
     // クリア後に1ヒキ生む
@@ -217,7 +227,7 @@ describe('FireflyCanvas', () => {
     expect(firstOnCountChange).toHaveBeenLastCalledWith(1);
     // clearSignal は同じままでコールバックの関数だけを差し替える
     rerender(
-      <FireflyCanvas soundOn={false} clearSignal={1} onCountChange={secondOnCountChange} />,
+      <FireflyCanvas colorId="midori" soundOn={false} clearSignal={1} onCountChange={secondOnCountChange} />,
     );
     expect(secondOnCountChange).not.toHaveBeenCalled();
     // さらに1ヒキ生むと、消えずに残った1ヒキと合わせて2ヒキになる
@@ -229,13 +239,13 @@ describe('FireflyCanvas', () => {
     const firstOnCountChange = vi.fn();
     const secondOnCountChange = vi.fn();
     const { rerender } = render(
-      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={firstOnCountChange} />,
+      <FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={firstOnCountChange} />,
     );
     const canvas = screen.getByRole('img');
     fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
     expect(firstOnCountChange).toHaveBeenCalledWith(1);
     rerender(
-      <FireflyCanvas soundOn={false} clearSignal={0} onCountChange={secondOnCountChange} />,
+      <FireflyCanvas colorId="midori" soundOn={false} clearSignal={0} onCountChange={secondOnCountChange} />,
     );
     fireEvent.pointerDown(canvas, { clientX: 200, clientY: 100 });
     expect(secondOnCountChange).toHaveBeenLastCalledWith(2);

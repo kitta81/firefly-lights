@@ -39,6 +39,7 @@ function makeFirefly(overrides: Partial<Firefly> = {}): Firefly {
     blinkSpeed: 0,
     bornAt: 1000,
     lifeMs: 10000,
+    colorId: 'midori',
     trail: [
       { x: 90, y: 100 },
       { x: 100, y: 100 },
@@ -92,6 +93,24 @@ describe('drawFirefly', () => {
     expect(fns.moveTo).toHaveBeenCalled();
     expect(fns.lineTo).toHaveBeenCalled();
     expect(fns.stroke).toHaveBeenCalled();
+  });
+
+  it('ホタルの色で描く', () => {
+    const { ctx, fns, gradient } = createMockCtx();
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, colorId: 'ao' });
+    drawFirefly(ctx, f, 2000);
+    expect(fns.strokeStyle).toContain('120, 200, 255');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(
+      0,
+      expect.stringContaining('120, 200, 255'),
+    );
+  });
+
+  it('既定のミドリで描く', () => {
+    const { ctx, fns } = createMockCtx();
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, colorId: 'midori' });
+    drawFirefly(ctx, f, 2000);
+    expect(fns.strokeStyle).toContain('190, 255, 120');
   });
 });
 
