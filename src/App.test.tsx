@@ -89,6 +89,26 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'サウンド：オフ' })).toBeInTheDocument();
   });
 
+  it('ホタルの色を4色から選べる', () => {
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'ミドリ' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'キイロ' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'アオ' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'ピンク' })).toBeInTheDocument();
+  });
+
+  it('選んだ色は保存され、再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('radio', { name: 'キイロ' }));
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(raw).not.toBeNull();
+    expect(JSON.parse(raw as string).colorId).toBe('kiiro');
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'キイロ' })).toBeChecked();
+  });
+
   it('なぞるとホタルの数が増え、クリアで 0 に戻る', () => {
     render(<App />);
     expect(screen.getByText('ホタル 0 ヒキ')).toBeInTheDocument();

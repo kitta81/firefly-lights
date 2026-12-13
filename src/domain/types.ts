@@ -1,4 +1,6 @@
 // ホタル1ヒキの状態。位置・速度・明滅・寿命と、光の残像用の軌跡を持つ。
+import type { FireflyColorId } from './colors';
+
 export type Firefly = {
   id: number;
   x: number;
@@ -10,13 +12,15 @@ export type Firefly = {
   blinkSpeed: number;
   bornAt: number;
   lifeMs: number;
+  colorId: FireflyColorId;
   trail: { x: number; y: number }[];
 };
 
 // ポインターがなぞった軌跡の1点。t は performance.now() の時刻（ms）。
 export type TrailPoint = { x: number; y: number; t: number };
 
-// 保存する設定。サウンドのオン・オフのみ。
+// 保存する設定。サウンドのオン・オフとホタルの色。
 export type FireflySettings = {
   soundOn: boolean;
+  colorId: FireflyColorId;
 };

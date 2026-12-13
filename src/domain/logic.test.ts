@@ -25,6 +25,7 @@ function makeFirefly(overrides: Partial<Firefly> = {}): Firefly {
     blinkSpeed: 3,
     bornAt: 1000,
     lifeMs: 10000,
+    colorId: 'midori',
     trail: [{ x: 100, y: 100 }],
     ...overrides,
   };
@@ -69,7 +70,7 @@ describe('spawnCountForDistance', () => {
 describe('spawnFirefliesAlongTrail', () => {
   it('点が 1 つだけのとき、その場所に 1 ヒキ生まれる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
-    const { spawned, nextId } = spawnFirefliesAlongTrail(trail, 1000, 7, fixedRand);
+    const { spawned, nextId } = spawnFirefliesAlongTrail(trail, 1000, 7, fixedRand, 'ao');
     expect(spawned).toHaveLength(1);
     expect(spawned[0].id).toBe(7);
     expect(nextId).toBe(8);
@@ -78,12 +79,29 @@ describe('spawnFirefliesAlongTrail', () => {
     expect(spawned[0].bornAt).toBe(1000);
   });
 
+  it('選んだ色でホタルが生まれる', () => {
+    const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'pink');
+    expect(spawned).toHaveLength(1);
+    expect(spawned[0].colorId).toBe('pink');
+  });
+
+  it('軌跡に沿って生まれたホタルも全て選んだ色になる', () => {
+    const trail: TrailPoint[] = [
+      { x: 0, y: 0, t: 0 },
+      { x: 48, y: 0, t: 100 },
+    ];
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'kiiro');
+    expect(spawned).toHaveLength(3);
+    expect(spawned.map((f) => f.colorId)).toEqual(['kiiro', 'kiiro', 'kiiro']);
+  });
+
   it('軌跡の長さに応じてホタルが等間隔に生まれる', () => {
     const trail: TrailPoint[] = [
       { x: 0, y: 0, t: 0 },
       { x: 48, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori');
     expect(spawned).toHaveLength(3);
     expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
     expect(spawned.map((f) => f.y)).toEqual([0, 0, 0]);
@@ -96,7 +114,7 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 16, y: 0, t: 50 },
       { x: 48, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori');
     expect(spawned).toHaveLength(3);
     expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
   });
@@ -107,7 +125,7 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 0, y: 0, t: 50 },
       { x: 48, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori');
     expect(spawned).toHaveLength(3);
     expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
   });
@@ -117,18 +135,18 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 0, y: 0, t: 0 },
       { x: 5, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori');
     expect(spawned).toHaveLength(0);
   });
 
   it('点がないときは生まれない', () => {
-    const { spawned } = spawnFirefliesAlongTrail([], 1000, 1, fixedRand);
+    const { spawned } = spawnFirefliesAlongTrail([], 1000, 1, fixedRand, 'midori');
     expect(spawned).toHaveLength(0);
   });
 
   it('生まれたホタルの大きさ・寿命・明滅が範囲内になる', () => {
     const trail: TrailPoint[] = [{ x: 10, y: 10, t: 0 }];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand);
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori');
     const f = spawned[0];
     expect(f.size).toBeGreaterThanOrEqual(1.5);
     expect(f.size).toBeLessThanOrEqual(3.5);
