@@ -1,1 +1,17 @@
 # Changelog
+
+## [0.2.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.1.0...firefly-lights-v0.2.0) (2026-12-16)
+
+
+### 新機能
+
+* ホタルが舞うインタラクティブ作品「光の森」を実装する ([#4](https://github.com/kitta81/firefly-lights/issues/4)) ([472601d](https://github.com/kitta81/firefly-lights/commit/472601d0fe3658e1a0cd3750ea6a1d9ce5a01f84)), refs [#3](https://github.com/kitta81/firefly-lights/issues/3)
+* ホタルの大きさ設定（チイサイ／フツウ／オオキイ）を追加する ([#14](https://github.com/kitta81/firefly-lights/issues/14)) ([54aa82b](https://github.com/kitta81/firefly-lights/commit/54aa82bef9dfe11f021000aad8e4850333fd9839))
+* ホタルの色バリエーション設定を追加する ([#9](https://github.com/kitta81/firefly-lights/issues/9)) ([f356287](https://github.com/kitta81/firefly-lights/commit/f356287382fc2b7e1b30ba9bf48f27db3cabc429))
+
+
+### 修正
+
+* ホタルの自然消滅時に数を通知し、onCountChange を ref 経由に統一する ([#7](https://github.com/kitta81/firefly-lights/issues/7)) ([a35b790](https://github.com/kitta81/firefly-lights/commit/a35b79066148f00a1b5951b9f03b94b23aefe993))
+
+## Changelog
