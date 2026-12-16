@@ -109,6 +109,25 @@ describe('App', () => {
     expect(screen.getByRole('radio', { name: 'キイロ' })).toBeChecked();
   });
 
+  it('ホタルの大きさを3段階から選べ、既定はフツウである', () => {
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'チイサイ' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'フツウ' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'オオキイ' })).toBeInTheDocument();
+  });
+
+  it('選んだ大きさは保存され、再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('radio', { name: 'オオキイ' }));
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(raw).not.toBeNull();
+    expect(JSON.parse(raw as string).sizeId).toBe('ookii');
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'オオキイ' })).toBeChecked();
+  });
+
   it('なぞるとホタルの数が増え、クリアで 0 に戻る', () => {
     render(<App />);
     expect(screen.getByText('ホタル 0 ヒキ')).toBeInTheDocument();
