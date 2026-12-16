@@ -20,19 +20,21 @@ export function loadSettings(): FireflySettings {
     if (raw === null) return { ...DEFAULT_SETTINGS };
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null) return { ...DEFAULT_SETTINGS };
-    const version = (parsed as { version?: unknown }).version;
-    const soundOn = (parsed as { soundOn?: unknown }).soundOn;
+    const { version, soundOn, colorId, sizeId } = parsed as {
+      version?: unknown;
+      soundOn?: unknown;
+      colorId?: unknown;
+      sizeId?: unknown;
+    };
     if (typeof soundOn !== 'boolean') return { ...DEFAULT_SETTINGS };
     if (version === 1) {
       return { soundOn, colorId: DEFAULT_FIREFLY_COLOR_ID, sizeId: DEFAULT_FIREFLY_SIZE_ID };
     }
-    const colorId = (parsed as { colorId?: unknown }).colorId;
     if (!isFireflyColorId(colorId)) return { ...DEFAULT_SETTINGS };
     if (version === 2) {
       return { soundOn, colorId, sizeId: DEFAULT_FIREFLY_SIZE_ID };
     }
     if (version !== SETTINGS_SCHEMA_VERSION) return { ...DEFAULT_SETTINGS };
-    const sizeId = (parsed as { sizeId?: unknown }).sizeId;
     if (!isFireflySizeId(sizeId)) return { ...DEFAULT_SETTINGS };
     return { soundOn, colorId, sizeId };
   } catch {
