@@ -31,7 +31,7 @@
 
 - 画面をなぞるとホタルが生まれ、光と音が重なるインタラクティブ作品「光の森」。公開先は GitHub Pages（https://kitta81.github.io/firefly-lights/）
 - UIライブラリは Mantine。独自CSSは持たない方針。描画は Canvas 2D（WebGL は使わない）
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（サウンドのオン・オフとホタルの色）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SETTINGS_SCHEMA_VERSION = 2`）
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（サウンドのオン・オフとホタルの色と大きさ）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SETTINGS_SCHEMA_VERSION = 3`）
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please、デプロイは GitHub Actions から gh-pages ブランチへ自動
 
@@ -82,7 +82,7 @@
 ## ファイル配置
 
 - `src/` 直下に置くのはエントリポイント（`main.tsx`、`App.tsx`）とテスト補助のみ。それ以外のファイルは役割ごとのフォルダに置く
-- 型定義・純粋な計算・描画・永続化は `src/domain/`（型は `types.ts`、計算は `logic.ts`、描画は `render.ts`、永続化は `storage.ts`）
+- 型定義・純粋な計算・描画・永続化は `src/domain/`（型は `types.ts`、計算は `logic.ts`、描画は `render.ts`、永続化は `storage.ts`、色・大きさのプリセットは `colors.ts` / `sizes.ts`）
 - 外部サービスへの接続基盤（API クライアント等）は `src/lib/`（このアプリでは Web Audio のトーン再生 `audio.ts` を置く）
 - 画面部品（コンポーネント）は `src/components/`
 - テストは対象モジュールの隣に同居させる（例: `src/domain/logic.test.ts`）

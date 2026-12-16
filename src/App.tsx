@@ -11,6 +11,8 @@ import {
 } from '@mantine/core';
 import { FIREFLY_COLORS, FIREFLY_COLOR_IDS, isFireflyColorId } from './domain/colors';
 import type { FireflyColorId } from './domain/colors';
+import { FIREFLY_SIZES, FIREFLY_SIZE_IDS, isFireflySizeId } from './domain/sizes';
+import type { FireflySizeId } from './domain/sizes';
 import { loadSettings, saveSettings } from './domain/storage';
 import { FireflyCanvas } from './components/FireflyCanvas';
 
@@ -19,19 +21,26 @@ import { FireflyCanvas } from './components/FireflyCanvas';
 export default function App() {
   const [soundOn, setSoundOn] = useState(() => loadSettings().soundOn);
   const [colorId, setColorId] = useState<FireflyColorId>(() => loadSettings().colorId);
+  const [sizeId, setSizeId] = useState<FireflySizeId>(() => loadSettings().sizeId);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
 
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    saveSettings({ soundOn: next, colorId });
+    saveSettings({ soundOn: next, colorId, sizeId });
   };
 
   const handleColorChange = (value: string) => {
     if (!isFireflyColorId(value)) return;
     setColorId(value);
-    saveSettings({ soundOn, colorId: value });
+    saveSettings({ soundOn, colorId: value, sizeId });
+  };
+
+  const handleSizeChange = (value: string) => {
+    if (!isFireflySizeId(value)) return;
+    setSizeId(value);
+    saveSettings({ soundOn, colorId, sizeId: value });
   };
 
   const handleClear = () => {
@@ -45,6 +54,7 @@ export default function App() {
         <Box pos="absolute" inset={0}>
           <FireflyCanvas
             colorId={colorId}
+            sizeId={sizeId}
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
@@ -60,7 +70,7 @@ export default function App() {
                 ヒカリのモリ
               </Text>
             </Stack>
-            <Group gap="xs" style={{ pointerEvents: 'auto' }}>
+            <Group gap="xs" wrap="wrap" justify="flex-end" style={{ pointerEvents: 'auto' }}>
               <SegmentedControl
                 size="sm"
                 value={colorId}
@@ -68,6 +78,16 @@ export default function App() {
                 aria-label="ホタルの イロ"
                 data={FIREFLY_COLOR_IDS.map((id) => ({
                   label: FIREFLY_COLORS[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                value={sizeId}
+                onChange={handleSizeChange}
+                aria-label="ホタルの オオキサ"
+                data={FIREFLY_SIZE_IDS.map((id) => ({
+                  label: FIREFLY_SIZES[id].label,
                   value: id,
                 }))}
               />
