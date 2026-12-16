@@ -66,6 +66,21 @@ describe('loadSettings', () => {
     expect(loadSettings()).toEqual({ soundOn: true, colorId: 'midori', sizeId: 'futsuu' });
   });
 
+  it('オブジェクトでない JSON は既定に戻る', () => {
+    localStorage.setItem(SETTINGS_KEY, '42');
+    expect(loadSettings()).toEqual({ soundOn: true, colorId: 'midori', sizeId: 'futsuu' });
+    localStorage.setItem(SETTINGS_KEY, 'null');
+    expect(loadSettings()).toEqual({ soundOn: true, colorId: 'midori', sizeId: 'futsuu' });
+  });
+
+  it('未知のバージョンで項目が揃っていても既定に戻る', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ version: 99, soundOn: false, colorId: 'ao', sizeId: 'ookii' }),
+    );
+    expect(loadSettings()).toEqual({ soundOn: true, colorId: 'midori', sizeId: 'futsuu' });
+  });
+
   it('sizeId が3段階でないデータは既定に戻る', () => {
     localStorage.setItem(
       SETTINGS_KEY,

@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DEFAULT_FIREFLY_SIZE_ID,
-  FIREFLY_SIZES,
-  FIREFLY_SIZE_IDS,
-  isFireflySizeId,
-} from './sizes';
+import { DEFAULT_FIREFLY_SIZE_ID, FIREFLY_SIZES, FIREFLY_SIZE_IDS, isFireflySizeId } from './sizes';
 
 describe('FIREFLY_SIZES', () => {
   it('3段階のプリセットがある', () => {

@@ -98,16 +98,20 @@ describe('spawnFirefliesAlongTrail', () => {
 
   it('チイサイを選ぶとフツウより小さいホタルが生まれる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
-    const small = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'chiisai').spawned[0];
-    const normal = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu').spawned[0];
+    const small = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'chiisai')
+      .spawned[0];
+    const normal = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu')
+      .spawned[0];
     expect(small.size).toBeLessThan(normal.size);
     expect(small.size).toBeCloseTo(normal.size * 0.6);
   });
 
   it('オオキイを選ぶとフツウより大きいホタルが生まれる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
-    const large = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'ookii').spawned[0];
-    const normal = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu').spawned[0];
+    const large = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'ookii')
+      .spawned[0];
+    const normal = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu')
+      .spawned[0];
     expect(large.size).toBeGreaterThan(normal.size);
     expect(large.size).toBeCloseTo(normal.size * 1.6);
   });
