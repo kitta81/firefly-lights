@@ -127,6 +127,53 @@ describe('FireflyCanvas', () => {
     expect(lastCall[0]).toBeGreaterThan(0);
   });
 
+  it('ホタルの数が上限を超えない', () => {
+    const onCountChange = vi.fn();
+    render(
+      <FireflyCanvas
+        colorId="midori"
+        sizeId="futsuu"
+        maxCount={3}
+        soundOn={false}
+        clearSignal={0}
+        onCountChange={onCountChange}
+      />,
+    );
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(canvas, { clientX: 500, clientY: 100 });
+    const lastCall = onCountChange.mock.calls[onCountChange.mock.calls.length - 1];
+    expect(lastCall[0]).toBe(3);
+  });
+
+  it('上限を下げると超過分が消える', () => {
+    const onCountChange = vi.fn();
+    const { rerender } = render(
+      <FireflyCanvas
+        colorId="midori"
+        sizeId="futsuu"
+        maxCount={150}
+        soundOn={false}
+        clearSignal={0}
+        onCountChange={onCountChange}
+      />,
+    );
+    const canvas = screen.getByRole('img');
+    fireEvent.pointerDown(canvas, { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(canvas, { clientX: 500, clientY: 100 });
+    rerender(
+      <FireflyCanvas
+        colorId="midori"
+        sizeId="futsuu"
+        maxCount={2}
+        soundOn={false}
+        clearSignal={0}
+        onCountChange={onCountChange}
+      />,
+    );
+    expect(onCountChange).toHaveBeenLastCalledWith(2);
+  });
+
   it('タップだけでもホタルが生まれる', () => {
     const onCountChange = vi.fn();
     render(<FireflyCanvas colorId="midori" sizeId="futsuu" soundOn={false} clearSignal={0} onCountChange={onCountChange} />);

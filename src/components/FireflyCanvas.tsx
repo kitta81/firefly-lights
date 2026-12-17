@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { drawScene } from '../domain/render';
-import { isAlive, noteFrequencyForX, spawnFirefliesAlongTrail, stepFirefly } from '../domain/logic';
+import {
+  isAlive,
+  limitFireflies,
+  noteFrequencyForX,
+  spawnFirefliesAlongTrail,
+  stepFirefly,
+} from '../domain/logic';
+import { DEFAULT_FIREFLY_MAX_COUNT_ID, FIREFLY_MAX_COUNTS } from '../domain/counts';
 import type { FireflyColorId } from '../domain/colors';
 import type { FireflySizeId } from '../domain/sizes';
 import type { Firefly, TrailPoint } from '../domain/types';
@@ -9,6 +16,8 @@ import { createTonePlayer, type TonePlayer } from '../lib/audio';
 type FireflyCanvasProps = {
   colorId: FireflyColorId;
   sizeId: FireflySizeId;
+  /** 画面上のホタルの数の上限（既定はフツウの150ヒキ） */
+  maxCount?: number;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -18,6 +27,7 @@ type FireflyCanvasProps = {
 export function FireflyCanvas({
   colorId,
   sizeId,
+  maxCount = FIREFLY_MAX_COUNTS[DEFAULT_FIREFLY_MAX_COUNT_ID].max,
   soundOn,
   clearSignal,
   onCountChange,
@@ -44,6 +54,13 @@ export function FireflyCanvas({
     }
     return playerRef.current;
   };
+
+  // 上限を下げたら、超過分を古い順に消す
+  useEffect(() => {
+    if (firefliesRef.current.length <= maxCount) return;
+    firefliesRef.current = limitFireflies(firefliesRef.current, maxCount);
+    onCountChangeRef.current?.(firefliesRef.current.length);
+  }, [maxCount]);
 
   // クリア信号が増えたらホタルを全て消す
   useEffect(() => {
@@ -112,7 +129,7 @@ export function FireflyCanvas({
     );
     nextIdRef.current = nextId;
     if (spawned.length === 0) return;
-    firefliesRef.current = [...firefliesRef.current, ...spawned];
+    firefliesRef.current = limitFireflies([...firefliesRef.current, ...spawned], maxCount);
     onCountChangeRef.current?.(firefliesRef.current.length);
     if (soundOnRef.current) {
       getPlayer().resume();
