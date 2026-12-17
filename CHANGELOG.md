@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.2.0...firefly-lights-v0.3.0) (2026-12-17)
+
+
+### 新機能
+
+* ホタルの数の上限を設定できるようにする ([#22](https://github.com/kitta81/firefly-lights/issues/22)) ([d0c0b98](https://github.com/kitta81/firefly-lights/commit/d0c0b98915bda1d94e5f2eaaf0e1dbf29f12c6c2))
+
 ## [0.2.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.1.0...firefly-lights-v0.2.0) (2026-12-16)
 
 
