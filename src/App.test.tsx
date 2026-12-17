@@ -128,6 +128,25 @@ describe('App', () => {
     expect(screen.getByRole('radio', { name: 'オオキイ' })).toBeChecked();
   });
 
+  it('ホタルの数の上限を3段階から選べ、既定は150である', () => {
+    render(<App />);
+    expect(screen.getByRole('radio', { name: '60' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '150' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '300' })).toBeInTheDocument();
+  });
+
+  it('選んだ上限は保存され、再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('radio', { name: '60' }));
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(raw).not.toBeNull();
+    expect(JSON.parse(raw as string).maxCountId).toBe('sukunai');
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('radio', { name: '60' })).toBeChecked();
+  });
+
   it('なぞるとホタルの数が増え、クリアで 0 に戻る', () => {
     render(<App />);
     expect(screen.getByText('ホタル 0 ヒキ')).toBeInTheDocument();

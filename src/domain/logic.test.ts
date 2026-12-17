@@ -4,6 +4,7 @@ import {
   SPAWN_STEP_PX,
   glowAt,
   isAlive,
+  limitFireflies,
   noteFrequencyForX,
   spawnCountForDistance,
   spawnFirefliesAlongTrail,
@@ -249,6 +250,24 @@ describe('glowAt', () => {
       expect(g).toBeGreaterThanOrEqual(0);
       expect(g).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe('limitFireflies', () => {
+  const flies = [1, 2, 3, 4].map((id) => makeFirefly({ id }));
+
+  it('上限以下ならそのまま返す', () => {
+    expect(limitFireflies(flies, 4)).toEqual(flies);
+    expect(limitFireflies(flies, 10)).toEqual(flies);
+  });
+
+  it('上限を超えた分は古い順に消し、新しいホタルを残す', () => {
+    expect(limitFireflies(flies, 2).map((f) => f.id)).toEqual([3, 4]);
+  });
+
+  it('元の配列を変更しない', () => {
+    limitFireflies(flies, 1);
+    expect(flies).toHaveLength(4);
   });
 });
 
