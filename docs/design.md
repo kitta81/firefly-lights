@@ -104,7 +104,7 @@ TypeScript 7.0 にはコンパイラ API が無く（API は 7.1 で新設予定
 ### リリース
 
 - バージョンと CHANGELOG は release-please がコミットの種別プレフィックスから生成する。手動でバージョンを上げたりタグを打ったりしない
-- release-please は専用の GitHub App（kitta81-release-please）のトークンで動作する。これにより、リリース PR にも通常の PR と同様に CI が自動で起動する
+- release-please は既定の `GITHUB_TOKEN` で動作する（専用 GitHub App の秘密鍵（pem）や `APP_ID` / `APP_PRIVATE_KEY` シークレットの登録は不要）。前提として、リポジトリ設定「Allow GitHub Actions to create and approve pull requests」が有効である必要がある。`GITHUB_TOKEN` で作られたリリース PR では CI が自動起動しないため、リリース自動マージ側が `GITHUB_TOKEN` ではない認証情報（kitta81-muse の PAT）で空コミットを push して CI を起動する（`GITHUB_TOKEN` による push では CI は起動しない）
 - リリース PR のマージはユーザーの承認後に行う。マージされると GitHub Release とタグが作られ、Deploy によって本番へ反映される
 
 ## 6. AI レビュー（Gemini Code Assist）の位置づけ
@@ -125,3 +125,4 @@ TypeScript 7.0 にはコンパイラ API が無く（API は 7.1 で新設予定
 
 - このリポジトリは、todo-app をテンプレートとして生成したアプリである。生成時に初期化スクリプト（`scripts/init/run.mjs`）でアプリ名・表示名・パスを置換した
 - このリポジトリ自体はテンプレートではない。`scripts/init/` と `docs/template.md` は生成時のものが残っているが、このアプリのテンプレートとしての利用は想定していない。新しいアプリを作るときは、テンプレート元（kitta81/todo-app）から生成すること
+

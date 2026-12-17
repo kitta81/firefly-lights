@@ -167,7 +167,7 @@
 ## リリース方針
 
 - リリースは release-please が自動で作るリリースPR経由で行う。手動でバージョンを上げたりタグを打ったりしない
-- release-please は GitHub App（kitta81-release-please）のトークンで動作する。リリースPRでも CI は自動で起動する
+- release-please は既定の `GITHUB_TOKEN` で動作する（専用 GitHub App の秘密鍵やシークレット登録は不要）。前提として、リポジトリ設定「Allow GitHub Actions to create and approve pull requests」が有効である必要がある。`GITHUB_TOKEN` で作られたリリースPRでは CI が自動起動しないため、リリース自動マージ側が `GITHUB_TOKEN` ではない認証情報（kitta81-muse の PAT）で空コミットを push して CI を起動する（`GITHUB_TOKEN` による push では CI は起動しない）
 - リリースPRは CI が全て成功し、未resolveのGeminiスレッドがなければ、承認なしでマージする。条件を満たさないものはマージせず止まって報告する
 - 手順の詳細は [docs/skills/release.md](docs/skills/release.md) を参照
 
@@ -175,3 +175,4 @@
 
 - Gemini Code Assist のレビュー観点は `.gemini/styleguide.md` に定義されている。このファイルの規約と矛盾しないよう、両方を揃えて更新すること
 - バックエンド（Supabase）・エラー監視（Sentry）は使わない。導入するときは、ユーザーの判断を仰いでから進める
+
