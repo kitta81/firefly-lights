@@ -121,6 +121,12 @@ export function stepFirefly(f: Firefly, dtMs: number, now: number, rand: () => n
   return { ...f, x, y, vx, vy, trail };
 }
 
+// 上限を超えた分を古い順に落とす。新しいホタルを優先して残す。
+export function limitFireflies(fireflies: Firefly[], maxCount: number): Firefly[] {
+  if (fireflies.length <= maxCount) return fireflies;
+  return fireflies.slice(fireflies.length - maxCount);
+}
+
 // 寿命内かどうか
 export function isAlive(f: Firefly, now: number): boolean {
   return now - f.bornAt < f.lifeMs;

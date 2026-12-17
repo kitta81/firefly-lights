@@ -12,6 +12,8 @@ import {
 import { FIREFLY_COLORS, FIREFLY_COLOR_IDS, isFireflyColorId } from './domain/colors';
 import type { FireflyColorId } from './domain/colors';
 import { FIREFLY_SIZES, FIREFLY_SIZE_IDS, isFireflySizeId } from './domain/sizes';
+import { FIREFLY_MAX_COUNTS, FIREFLY_MAX_COUNT_IDS, isFireflyMaxCountId } from './domain/counts';
+import type { FireflyMaxCountId } from './domain/counts';
 import type { FireflySizeId } from './domain/sizes';
 import { loadSettings, saveSettings } from './domain/storage';
 import { FireflyCanvas } from './components/FireflyCanvas';
@@ -22,25 +24,32 @@ export default function App() {
   const [soundOn, setSoundOn] = useState(() => loadSettings().soundOn);
   const [colorId, setColorId] = useState<FireflyColorId>(() => loadSettings().colorId);
   const [sizeId, setSizeId] = useState<FireflySizeId>(() => loadSettings().sizeId);
+  const [maxCountId, setMaxCountId] = useState<FireflyMaxCountId>(() => loadSettings().maxCountId);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
 
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    saveSettings({ soundOn: next, colorId, sizeId });
+    saveSettings({ soundOn: next, colorId, sizeId, maxCountId });
   };
 
   const handleColorChange = (value: string) => {
     if (!isFireflyColorId(value)) return;
     setColorId(value);
-    saveSettings({ soundOn, colorId: value, sizeId });
+    saveSettings({ soundOn, colorId: value, sizeId, maxCountId });
   };
 
   const handleSizeChange = (value: string) => {
     if (!isFireflySizeId(value)) return;
     setSizeId(value);
-    saveSettings({ soundOn, colorId, sizeId: value });
+    saveSettings({ soundOn, colorId, sizeId: value, maxCountId });
+  };
+
+  const handleMaxCountChange = (value: string) => {
+    if (!isFireflyMaxCountId(value)) return;
+    setMaxCountId(value);
+    saveSettings({ soundOn, colorId, sizeId, maxCountId: value });
   };
 
   const handleClear = () => {
@@ -55,6 +64,7 @@ export default function App() {
           <FireflyCanvas
             colorId={colorId}
             sizeId={sizeId}
+            maxCount={FIREFLY_MAX_COUNTS[maxCountId].max}
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
@@ -88,6 +98,16 @@ export default function App() {
                 aria-label="ホタルの オオキサ"
                 data={FIREFLY_SIZE_IDS.map((id) => ({
                   label: FIREFLY_SIZES[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                value={maxCountId}
+                onChange={handleMaxCountChange}
+                aria-label="ホタルの カズ"
+                data={FIREFLY_MAX_COUNT_IDS.map((id) => ({
+                  label: FIREFLY_MAX_COUNTS[id].label,
                   value: id,
                 }))}
               />
