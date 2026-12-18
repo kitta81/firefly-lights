@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.3.0...firefly-lights-v0.4.0) (2026-12-18)
+
+
+### 新機能
+
+* 背景の明るさ設定（ヨル／ユウガタ）を追加する ([#26](https://github.com/kitta81/firefly-lights/issues/26)) ([03cafb1](https://github.com/kitta81/firefly-lights/commit/03cafb1cafa11b2a877404cc66991cb23bbb8cea))
+
 ## [0.3.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.2.0...firefly-lights-v0.3.0) (2026-12-17)
 
 
