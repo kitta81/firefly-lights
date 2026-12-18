@@ -147,6 +147,25 @@ describe('App', () => {
     expect(screen.getByRole('radio', { name: '60' })).toBeChecked();
   });
 
+  it('背景をヨルとユウガタから選べ、既定はヨルである', () => {
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'ヨル' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'ユウガタ' })).toBeInTheDocument();
+  });
+
+  it('選んだ背景は保存され、再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('radio', { name: 'ユウガタ' }));
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(raw).not.toBeNull();
+    expect(JSON.parse(raw as string).backgroundId).toBe('yuugata');
+    expect(JSON.parse(raw as string).version).toBe(5);
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'ユウガタ' })).toBeChecked();
+  });
+
   it('なぞるとホタルの数が増え、クリアで 0 に戻る', () => {
     render(<App />);
     expect(screen.getByText('ホタル 0 ヒキ')).toBeInTheDocument();

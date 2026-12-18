@@ -57,6 +57,23 @@ describe('drawBackground', () => {
     // 木々のシルエット（三角形）の描画で beginPath が複数回呼ばれる
     expect(fns.beginPath.mock.calls.length).toBeGreaterThan(1);
   });
+
+  it('既定はヨルの空の色で描く', () => {
+    const { ctx, gradient } = createMockCtx();
+    drawBackground(ctx, 800, 600);
+    expect(gradient.addColorStop).toHaveBeenCalledWith(0, '#0a2e1a');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(1, 'rgba(0, 0, 0, 0.55)');
+  });
+
+  it('ユウガタは明るい空の色と弱いヴィネットで描く', () => {
+    const { ctx, fns, gradient } = createMockCtx();
+    drawBackground(ctx, 800, 600, 'yuugata');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(0, '#4a3a5e');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(0.6, '#2a3a4a');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(1, '#101a14');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(1, 'rgba(0, 0, 0, 0.35)');
+    expect(fns.fillStyle).toBeDefined();
+  });
 });
 
 describe('drawFirefly', () => {
@@ -100,10 +117,7 @@ describe('drawFirefly', () => {
     const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, colorId: 'ao' });
     drawFirefly(ctx, f, 2000);
     expect(fns.strokeStyle).toContain('120, 200, 255');
-    expect(gradient.addColorStop).toHaveBeenCalledWith(
-      0,
-      expect.stringContaining('120, 200, 255'),
-    );
+    expect(gradient.addColorStop).toHaveBeenCalledWith(0, expect.stringContaining('120, 200, 255'));
   });
 
   it('既定のミドリで描く', () => {
@@ -131,5 +145,11 @@ describe('drawScene', () => {
     // createRadialGradient はヴィネットの1回だけで、ホタルの円は描かれない
     expect(fns.createRadialGradient).toHaveBeenCalledTimes(1);
     expect(fns.arc).not.toHaveBeenCalled();
+  });
+
+  it('背景の指定を drawScene から背景描画へ渡す', () => {
+    const { ctx, gradient } = createMockCtx();
+    drawScene(ctx, [], 800, 600, 2000, 'yuugata');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(0, '#4a3a5e');
   });
 });
