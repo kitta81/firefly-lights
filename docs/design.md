@@ -6,22 +6,23 @@
 
 - シングルページアプリケーション（SPA）。ビルド成果物は静的ファイルのみで、GitHub Pages（`/firefly-lights/`）から配信される。バックエンドはない
 - 技術構成: React 19 + Vite 6 + TypeScript（strict）。UI ライブラリは Mantine v9 で、独自 CSS は持たない方針。描画は Canvas 2D で行う（WebGL は使わない）
-- 保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限）のみで、localStorage に置く。外部サービスとの通信は行わない
+- 保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさ）のみで、localStorage に置く。外部サービスとの通信は行わない
 
 ## 2. 主要モジュールと責務
 
-| ファイル                           | 主な要素                                                                                                          | 責務                                                                                                             |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/domain/types.ts`              | `Firefly` / `TrailPoint` / `FireflySettings`                                                                      | ホタル・軌跡・設定のデータの形の定義                                                                             |
-| `src/domain/colors.ts`             | `FIREFLY_COLORS` / `FIREFLY_COLOR_IDS` / `isFireflyColorId`                                                       | ホタルの色のプリセット（4色）と ID の検証                                                                        |
-| `src/domain/sizes.ts`              | `FIREFLY_SIZES` / `FIREFLY_SIZE_IDS` / `isFireflySizeId`                                                          | ホタルの大きさのプリセット（3段階、半径への倍率）と ID の検証                                                    |
-| `src/domain/counts.ts`             | `FIREFLY_MAX_COUNTS` / `FIREFLY_MAX_COUNT_IDS` / `isFireflyMaxCountId`                                          | ホタルの数の上限のプリセット（3段階、60/150/300ヒキ）と ID の検証                                                |
-| `src/domain/logic.ts`              | `noteFrequencyForX` / `spawnCountForDistance` / `spawnFirefliesAlongTrail` / `stepFirefly` / `isAlive` / `glowAt` | 音階の決定、軌跡からの生成、移動、寿命判定、明るさの計算。すべて純粋関数で、乱数は引数で渡す                     |
-| `src/domain/render.ts`             | `drawBackground` / `drawFirefly` / `drawScene`                                                                    | 背景（夜の森）とホタルの描画。Canvas の描画命令だけを担う                                                        |
-| `src/domain/storage.ts`            | `loadSettings` / `saveSettings`                                                                                   | 設定の localStorage との読み書き、スキーマの検証                                                                 |
-| `src/lib/audio.ts`                 | `createTonePlayer`                                                                                                | Web Audio でのトーン再生。AudioContext の遅延生成とミュートを担う                                                |
-| `src/components/FireflyCanvas.tsx` | `FireflyCanvas`                                                                                                   | 全画面キャンバス。ポインター操作からの生成、requestAnimationFrame による移動と描画のループ、クリア信号の受け取り |
-| `src/App.tsx`                      | `App` コンポーネント                                                                                              | 組み立て専用。サウンド設定・ホタルの色と大きさと数の上限・ホタル数・クリア信号の状態と、タイトル・ボタンの UI だけを持つ   |
+| ファイル                           | 主な要素                                                                                                          | 責務                                                                                                                           |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/domain/types.ts`              | `Firefly` / `TrailPoint` / `FireflySettings`                                                                      | ホタル・軌跡・設定のデータの形の定義                                                                                           |
+| `src/domain/colors.ts`             | `FIREFLY_COLORS` / `FIREFLY_COLOR_IDS` / `isFireflyColorId`                                                       | ホタルの色のプリセット（4色）と ID の検証                                                                                      |
+| `src/domain/sizes.ts`              | `FIREFLY_SIZES` / `FIREFLY_SIZE_IDS` / `isFireflySizeId`                                                          | ホタルの大きさのプリセット（3段階、半径への倍率）と ID の検証                                                                  |
+| `src/domain/counts.ts`             | `FIREFLY_MAX_COUNTS` / `FIREFLY_MAX_COUNT_IDS` / `isFireflyMaxCountId`                                            | ホタルの数の上限のプリセット（3段階、60/150/300ヒキ）と ID の検証                                                              |
+| `src/domain/backgrounds.ts`        | `BACKGROUNDS` / `BACKGROUND_IDS` / `isBackgroundId`                                                               | 背景の明るさのプリセット（ヨル／ユウガタ、空・木々・ヴィネット・外側背景色）と ID の検証                                       |
+| `src/domain/logic.ts`              | `noteFrequencyForX` / `spawnCountForDistance` / `spawnFirefliesAlongTrail` / `stepFirefly` / `isAlive` / `glowAt` | 音階の決定、軌跡からの生成、移動、寿命判定、明るさの計算。すべて純粋関数で、乱数は引数で渡す                                   |
+| `src/domain/render.ts`             | `drawBackground` / `drawFirefly` / `drawScene`                                                                    | 背景（ヨル／ユウガタの森）とホタルの描画。Canvas の描画命令だけを担う                                                          |
+| `src/domain/storage.ts`            | `loadSettings` / `saveSettings`                                                                                   | 設定の localStorage との読み書き、スキーマの検証                                                                               |
+| `src/lib/audio.ts`                 | `createTonePlayer`                                                                                                | Web Audio でのトーン再生。AudioContext の遅延生成とミュートを担う                                                              |
+| `src/components/FireflyCanvas.tsx` | `FireflyCanvas`                                                                                                   | 全画面キャンバス。ポインター操作からの生成、requestAnimationFrame による移動と描画のループ、クリア信号の受け取り               |
+| `src/App.tsx`                      | `App` コンポーネント                                                                                              | 組み立て専用。サウンド設定・ホタルの色と大きさと数の上限と背景・ホタル数・クリア信号の状態と、タイトル・ボタンの UI だけを持つ |
 
 - `src/main.tsx`: エントリポイント。Mantine のスタイルを読み込み、`App` を `React.StrictMode` で描画する
 - テスト: `src/App.test.tsx`（画面を通した統合テスト）と、対象モジュールの隣に同居させた単体テスト（`src/domain/*.test.ts`、`src/lib/*.test.ts`、`src/components/*.test.tsx`）
@@ -32,8 +33,8 @@
 ## 3. 状態管理と描画
 
 - ホタルの一覧は React の state ではなく `useRef` で持つ。毎フレーム変わるデータを state に入れると再レンダリングが走り続けるため
-- React の state に置くのは、サウンドのオン・オフ、ホタルの色と大きさと数の上限、ホタルの数（表示用）、クリア信号だけとする
-- ホタルの色は `colorId`、大きさは `sizeId`、数の上限は `maxCountId` として設定に持ち、`FireflyCanvas` へ props で渡す（上限は数値 `maxCount` に変換して渡す）。色や大きさを変えても、すでに画面にいるホタルの色・大きさは変わらない。上限を超えた分は `limitFireflies` で古い順に落とし、上限を下げたときも同じ処理で超過分を消す
+- React の state に置くのは、サウンドのオン・オフ、ホタルの色と大きさと数の上限と背景、ホタルの数（表示用）、クリア信号だけとする
+- ホタルの色は `colorId`、大きさは `sizeId`、数の上限は `maxCountId`、背景は `backgroundId` として設定に持ち、`FireflyCanvas` へ props で渡す（上限は数値 `maxCount` に変換して渡す）。背景の切替は `useRef` 経由でアニメーションループを止めずに次のフレームへ反映し、外側背景色も `BACKGROUNDS[backgroundId].pageBackground` に追従させる。色や大きさを変えても、すでに画面にいるホタルの色・大きさは変わらない。上限を超えた分は `limitFireflies` で古い順に落とし、上限を下げたときも同じ処理で超過分を消す
 - アニメーションは `requestAnimationFrame` のループで回す。1フレームで、ホタルを進めて寿命切れを除き、背景とホタルを描き直す。フレーム間隔は最大 100ms に丸める（タブ復帰時の大きな飛びを防ぐ）
 - キャンバスのサイズは CSS ピクセルで扱い、`devicePixelRatio`（上限 2）で `setTransform` して描く。リサイズ時にサイズを更新する
 - ポインター操作は `pointerdown` / `pointermove` / `pointerup` / `pointerleave` / `pointercancel` で扱う。タッチでのスクロールを防ぐため `touch-action: none` を指定する
@@ -42,8 +43,8 @@
 
 ### スキーマ移行の方式
 
-- 保存データにはバージョン番号を持たせ、現行は v4（`SETTINGS_SCHEMA_VERSION = 4`）。保存するのはサウンド設定とホタルの色と大きさと数の上限
-- v1（サウンド設定のみ）のデータはサウンドを引き継いで色・大きさ・上限を既定にし、v2（サウンドと色）のデータは両方を引き継いで大きさと上限を既定（フツウ・150）にし、v3（サウンドと色と大きさ）のデータは全て引き継いで上限を既定（150）にする移行を行う。バージョンが違う・壊れているデータは既定に戻す
+- 保存データにはバージョン番号を持たせ、現行は v5（`SETTINGS_SCHEMA_VERSION = 5`）。保存するのはサウンド設定とホタルの色と大きさと数の上限と背景の明るさ
+- v1（サウンド設定のみ）のデータはサウンドを引き継いで色・大きさ・上限・背景を既定にし、v2（サウンドと色）のデータは両方を引き継いで大きさと上限と背景を既定（フツウ・150・ヨル）にし、v3（サウンドと色と大きさ）のデータは全て引き継いで上限と背景を既定（150・ヨル）にし、v4（サウンドと色と大きさと上限）のデータは全て引き継いで背景を既定（ヨル）にする移行を行う。バージョンが違う・壊れているデータは既定に戻す
 - 形式を変えるときの作法（バージョン引き上げ・移行テスト）は [AGENTS.md](../AGENTS.md) の「スキーマ変更の作法」に従う
 
 ## 4. テスト構成
@@ -126,4 +127,3 @@ TypeScript 7.0 にはコンパイラ API が無く（API は 7.1 で新設予定
 
 - このリポジトリは、todo-app をテンプレートとして生成したアプリである。生成時に初期化スクリプト（`scripts/init/run.mjs`）でアプリ名・表示名・パスを置換した
 - このリポジトリ自体はテンプレートではない。`scripts/init/` と `docs/template.md` は生成時のものが残っているが、このアプリのテンプレートとしての利用は想定していない。新しいアプリを作るときは、テンプレート元（kitta81/todo-app）から生成すること
-

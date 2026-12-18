@@ -1,34 +1,38 @@
+import { DEFAULT_BACKGROUND_ID, isBackgroundId } from './backgrounds';
 import { DEFAULT_FIREFLY_COLOR_ID, isFireflyColorId } from './colors';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, isFireflyMaxCountId } from './counts';
 import { DEFAULT_FIREFLY_SIZE_ID, isFireflySizeId } from './sizes';
 import type { FireflySettings } from './types';
 
 export const SETTINGS_KEY = 'firefly-lights-settings';
-export const SETTINGS_SCHEMA_VERSION = 4;
+export const SETTINGS_SCHEMA_VERSION = 5;
 
 const DEFAULT_SETTINGS: FireflySettings = {
   soundOn: true,
   colorId: DEFAULT_FIREFLY_COLOR_ID,
   sizeId: DEFAULT_FIREFLY_SIZE_ID,
   maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
+  backgroundId: DEFAULT_BACKGROUND_ID,
 };
 
 // 設定を読み込む。壊れている・形式が違うデータは既定に戻す。
-// スキーマ v1（サウンド設定のみ）はサウンドを引き継ぎ、色と大きさと上限は既定にする。
-// スキーマ v2（サウンドと色）は両方を引き継ぎ、大きさと上限は既定（フツウ）にする。
-// スキーマ v3（サウンドと色と大きさ）は全て引き継ぎ、上限は既定（フツウ）にする。
+// スキーマ v1（サウンド設定のみ）はサウンドを引き継ぎ、色と大きさと上限と背景は既定にする。
+// スキーマ v2（サウンドと色）は両方を引き継ぎ、大きさと上限と背景は既定（フツウ・ヨル）にする。
+// スキーマ v3（サウンドと色と大きさ）は全て引き継ぎ、上限と背景は既定（フツウ・ヨル）にする。
+// スキーマ v4（サウンドと色と大きさと上限）は全て引き継ぎ、背景は既定（ヨル）にする。
 export function loadSettings(): FireflySettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw === null) return { ...DEFAULT_SETTINGS };
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null) return { ...DEFAULT_SETTINGS };
-    const { version, soundOn, colorId, sizeId, maxCountId } = parsed as {
+    const { version, soundOn, colorId, sizeId, maxCountId, backgroundId } = parsed as {
       version?: unknown;
       soundOn?: unknown;
       colorId?: unknown;
       sizeId?: unknown;
       maxCountId?: unknown;
+      backgroundId?: unknown;
     };
     if (typeof soundOn !== 'boolean') return { ...DEFAULT_SETTINGS };
     if (version === 1) {
@@ -37,6 +41,7 @@ export function loadSettings(): FireflySettings {
         colorId: DEFAULT_FIREFLY_COLOR_ID,
         sizeId: DEFAULT_FIREFLY_SIZE_ID,
         maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
+        backgroundId: DEFAULT_BACKGROUND_ID,
       };
     }
     if (!isFireflyColorId(colorId)) return { ...DEFAULT_SETTINGS };
@@ -46,15 +51,26 @@ export function loadSettings(): FireflySettings {
         colorId,
         sizeId: DEFAULT_FIREFLY_SIZE_ID,
         maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
+        backgroundId: DEFAULT_BACKGROUND_ID,
       };
     }
     if (!isFireflySizeId(sizeId)) return { ...DEFAULT_SETTINGS };
     if (version === 3) {
-      return { soundOn, colorId, sizeId, maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID };
+      return {
+        soundOn,
+        colorId,
+        sizeId,
+        maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
+        backgroundId: DEFAULT_BACKGROUND_ID,
+      };
+    }
+    if (!isFireflyMaxCountId(maxCountId)) return { ...DEFAULT_SETTINGS };
+    if (version === 4) {
+      return { soundOn, colorId, sizeId, maxCountId, backgroundId: DEFAULT_BACKGROUND_ID };
     }
     if (version !== SETTINGS_SCHEMA_VERSION) return { ...DEFAULT_SETTINGS };
-    if (!isFireflyMaxCountId(maxCountId)) return { ...DEFAULT_SETTINGS };
-    return { soundOn, colorId, sizeId, maxCountId };
+    if (!isBackgroundId(backgroundId)) return { ...DEFAULT_SETTINGS };
+    return { soundOn, colorId, sizeId, maxCountId, backgroundId };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
@@ -71,6 +87,7 @@ export function saveSettings(settings: FireflySettings): void {
         colorId: settings.colorId,
         sizeId: settings.sizeId,
         maxCountId: settings.maxCountId,
+        backgroundId: settings.backgroundId,
       }),
     );
   } catch {

@@ -31,7 +31,7 @@
 
 - 画面をなぞるとホタルが生まれ、光と音が重なるインタラクティブ作品「光の森」。公開先は GitHub Pages（https://kitta81.github.io/firefly-lights/）
 - UIライブラリは Mantine。独自CSSは持たない方針。描画は Canvas 2D（WebGL は使わない）
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SETTINGS_SCHEMA_VERSION = 4`）
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさ）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SETTINGS_SCHEMA_VERSION = 5`）
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please、デプロイは GitHub Actions から gh-pages ブランチへ自動
 
@@ -82,7 +82,7 @@
 ## ファイル配置
 
 - `src/` 直下に置くのはエントリポイント（`main.tsx`、`App.tsx`）とテスト補助のみ。それ以外のファイルは役割ごとのフォルダに置く
-- 型定義・純粋な計算・描画・永続化は `src/domain/`（型は `types.ts`、計算は `logic.ts`、描画は `render.ts`、永続化は `storage.ts`、色・大きさ・数の上限のプリセットは `colors.ts` / `sizes.ts` / `counts.ts`）
+- 型定義・純粋な計算・描画・永続化は `src/domain/`（型は `types.ts`、計算は `logic.ts`、描画は `render.ts`、永続化は `storage.ts`、色・大きさ・数の上限・背景のプリセットは `colors.ts` / `sizes.ts` / `counts.ts` / `backgrounds.ts`）
 - 外部サービスへの接続基盤（API クライアント等）は `src/lib/`（このアプリでは Web Audio のトーン再生 `audio.ts` を置く）
 - 画面部品（コンポーネント）は `src/components/`
 - テストは対象モジュールの隣に同居させる（例: `src/domain/logic.test.ts`）
@@ -141,7 +141,7 @@
 ## UI の方針
 
 - Mantine のコンポーネントと既存デザインに合わせる。自前 CSS を増やさない
-- 画面は全画面キャンバス＋重ねた UI。テーマは常にダーク（夜の森）で、テーマ切替はない
+- 画面は全画面キャンバス＋重ねた UI。テーマは常にダーク（森）で、テーマ切替（ライトモード化）はない。背景の明るさはヨル／ユウガタから選べる
 - 表示ラベルには漢字を使わない（フォントの都合。pomodoro-timer と同じルール）。日本語はカタカナ・ひらがな・英語表記にする
 - タッチでのスクロールを防ぐため、キャンバスには `touch-action: none` を指定する
 - スマホ表示を壊さない: ボタンは画面幅で潰れたり見切れたりしないよう、折り返し前提で組む。タップターゲットは十分な大きさを保つ
@@ -175,4 +175,3 @@
 
 - Gemini Code Assist のレビュー観点は `.gemini/styleguide.md` に定義されている。このファイルの規約と矛盾しないよう、両方を揃えて更新すること
 - バックエンド（Supabase）・エラー監視（Sentry）は使わない。導入するときは、ユーザーの判断を仰いでから進める
-
