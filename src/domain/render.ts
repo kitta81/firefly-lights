@@ -1,18 +1,27 @@
+import { BACKGROUNDS, DEFAULT_BACKGROUND_ID } from './backgrounds';
+import type { BackgroundId } from './backgrounds';
 import { glowAt } from './logic';
 import { FIREFLY_COLORS } from './colors';
 import type { Firefly } from './types';
 
-// 夜の森の背景を描く。木々のシルエットは位置を固定し、描くたびに同じ形にする。
-export function drawBackground(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+// 森の背景を描く。明るさはヨル（夜）／ユウガタ（夕方）から選べ、既定はヨル。
+// 木々のシルエットは位置を固定し、描くたびに同じ形にする。
+export function drawBackground(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
+): void {
+  const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, '#0a2e1a');
-  sky.addColorStop(0.6, '#04140a');
-  sky.addColorStop(1, '#010604');
+  sky.addColorStop(0, background.sky[0]);
+  sky.addColorStop(0.6, background.sky[1]);
+  sky.addColorStop(1, background.sky[2]);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
 
   // 木々のシルエット（下部の三角形）。位置と大きさは決め打ちで、画面幅に合わせる。
-  ctx.fillStyle = '#02120a';
+  ctx.fillStyle = background.tree;
   const trees = 6;
   for (let i = 0; i < trees; i++) {
     const baseX = (width * (i + 0.5)) / trees;
@@ -36,7 +45,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D, width: number, hei
     Math.max(width, height) * 0.75,
   );
   vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  vignette.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
+  vignette.addColorStop(1, `rgba(0, 0, 0, ${background.vignetteAlpha})`);
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
 }
@@ -85,8 +94,9 @@ export function drawScene(
   width: number,
   height: number,
   now: number,
+  backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
 ): void {
-  drawBackground(ctx, width, height);
+  drawBackground(ctx, width, height, backgroundId);
   for (const f of fireflies) {
     drawFirefly(ctx, f, now);
   }

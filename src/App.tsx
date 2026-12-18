@@ -9,6 +9,8 @@ import {
   Text,
   Title,
 } from '@mantine/core';
+import { BACKGROUNDS, BACKGROUND_IDS, isBackgroundId } from './domain/backgrounds';
+import type { BackgroundId } from './domain/backgrounds';
 import { FIREFLY_COLORS, FIREFLY_COLOR_IDS, isFireflyColorId } from './domain/colors';
 import type { FireflyColorId } from './domain/colors';
 import { FIREFLY_SIZES, FIREFLY_SIZE_IDS, isFireflySizeId } from './domain/sizes';
@@ -25,31 +27,38 @@ export default function App() {
   const [colorId, setColorId] = useState<FireflyColorId>(() => loadSettings().colorId);
   const [sizeId, setSizeId] = useState<FireflySizeId>(() => loadSettings().sizeId);
   const [maxCountId, setMaxCountId] = useState<FireflyMaxCountId>(() => loadSettings().maxCountId);
+  const [backgroundId, setBackgroundId] = useState<BackgroundId>(() => loadSettings().backgroundId);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
 
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    saveSettings({ soundOn: next, colorId, sizeId, maxCountId });
+    saveSettings({ soundOn: next, colorId, sizeId, maxCountId, backgroundId });
   };
 
   const handleColorChange = (value: string) => {
     if (!isFireflyColorId(value)) return;
     setColorId(value);
-    saveSettings({ soundOn, colorId: value, sizeId, maxCountId });
+    saveSettings({ soundOn, colorId: value, sizeId, maxCountId, backgroundId });
   };
 
   const handleSizeChange = (value: string) => {
     if (!isFireflySizeId(value)) return;
     setSizeId(value);
-    saveSettings({ soundOn, colorId, sizeId: value, maxCountId });
+    saveSettings({ soundOn, colorId, sizeId: value, maxCountId, backgroundId });
   };
 
   const handleMaxCountChange = (value: string) => {
     if (!isFireflyMaxCountId(value)) return;
     setMaxCountId(value);
-    saveSettings({ soundOn, colorId, sizeId, maxCountId: value });
+    saveSettings({ soundOn, colorId, sizeId, maxCountId: value, backgroundId });
+  };
+
+  const handleBackgroundChange = (value: string) => {
+    if (!isBackgroundId(value)) return;
+    setBackgroundId(value);
+    saveSettings({ soundOn, colorId, sizeId, maxCountId, backgroundId: value });
   };
 
   const handleClear = () => {
@@ -59,12 +68,17 @@ export default function App() {
 
   return (
     <MantineProvider forceColorScheme="dark">
-      <Box pos="relative" h="100dvh" style={{ overflow: 'hidden', background: '#010604' }}>
+      <Box
+        pos="relative"
+        h="100dvh"
+        style={{ overflow: 'hidden', background: BACKGROUNDS[backgroundId].pageBackground }}
+      >
         <Box pos="absolute" inset={0}>
           <FireflyCanvas
             colorId={colorId}
             sizeId={sizeId}
             maxCount={FIREFLY_MAX_COUNTS[maxCountId].max}
+            backgroundId={backgroundId}
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
@@ -108,6 +122,16 @@ export default function App() {
                 aria-label="ホタルの カズ"
                 data={FIREFLY_MAX_COUNT_IDS.map((id) => ({
                   label: FIREFLY_MAX_COUNTS[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                value={backgroundId}
+                onChange={handleBackgroundChange}
+                aria-label="ハイケイ"
+                data={BACKGROUND_IDS.map((id) => ({
+                  label: BACKGROUNDS[id].label,
                   value: id,
                 }))}
               />

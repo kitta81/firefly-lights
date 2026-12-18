@@ -7,6 +7,8 @@ import {
   spawnFirefliesAlongTrail,
   stepFirefly,
 } from '../domain/logic';
+import { DEFAULT_BACKGROUND_ID } from '../domain/backgrounds';
+import type { BackgroundId } from '../domain/backgrounds';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, FIREFLY_MAX_COUNTS } from '../domain/counts';
 import type { FireflyColorId } from '../domain/colors';
 import type { FireflySizeId } from '../domain/sizes';
@@ -18,6 +20,8 @@ type FireflyCanvasProps = {
   sizeId: FireflySizeId;
   /** 画面上のホタルの数の上限（既定はフツウの150ヒキ） */
   maxCount?: number;
+  /** 背景の明るさ（既定はヨル） */
+  backgroundId?: BackgroundId;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -28,6 +32,7 @@ export function FireflyCanvas({
   colorId,
   sizeId,
   maxCount = FIREFLY_MAX_COUNTS[DEFAULT_FIREFLY_MAX_COUNT_ID].max,
+  backgroundId = DEFAULT_BACKGROUND_ID,
   soundOn,
   clearSignal,
   onCountChange,
@@ -42,6 +47,12 @@ export function FireflyCanvas({
   useEffect(() => {
     soundOnRef.current = soundOn;
   }, [soundOn]);
+
+  // 背景の切替をアニメーションループを止めずに次のフレームへ反映する
+  const backgroundIdRef = useRef(backgroundId);
+  useEffect(() => {
+    backgroundIdRef.current = backgroundId;
+  }, [backgroundId]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -97,7 +108,14 @@ export function FireflyCanvas({
       if (ctx !== null) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawScene(ctx, firefliesRef.current, canvas.width / dpr, canvas.height / dpr, now);
+        drawScene(
+          ctx,
+          firefliesRef.current,
+          canvas.width / dpr,
+          canvas.height / dpr,
+          now,
+          backgroundIdRef.current,
+        );
       }
       raf = requestAnimationFrame(tick);
     };
