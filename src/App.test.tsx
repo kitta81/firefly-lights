@@ -176,4 +176,29 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'クリア' }));
     expect(screen.getByText('ホタル 0 ヒキ')).toBeInTheDocument();
   });
+
+  it('ガゾウ ホゾン ボタンでキャンバスを PNG として保存できる', async () => {
+    const user = userEvent.setup();
+    const toBlob = vi.fn((callback: BlobCallback) =>
+      callback(new Blob(['png'], { type: 'image/png' })),
+    );
+    HTMLCanvasElement.prototype.toBlob =
+      toBlob as unknown as typeof HTMLCanvasElement.prototype.toBlob;
+    vi.stubGlobal('URL', {
+      ...URL,
+      createObjectURL: vi.fn(() => 'blob:mock-url'),
+      revokeObjectURL: vi.fn(),
+    });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'ガゾウ ホゾン' }));
+    expect(toBlob).toHaveBeenCalledTimes(1);
+    expect(toBlob.mock.calls[0][1]).toBe('image/png');
+    expect(click).toHaveBeenCalledTimes(1);
+    const anchor = click.mock.instances[0] as HTMLAnchorElement;
+    expect(anchor.download).toMatch(/^firefly-lights-\d{8}-\d{6}\.png$/);
+    vi.unstubAllGlobals();
+  });
 });
