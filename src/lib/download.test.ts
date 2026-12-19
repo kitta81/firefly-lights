@@ -15,6 +15,7 @@ describe('downloadCanvasPng', () => {
   });
 
   it('キャンバスを PNG 化してダウンロードする', () => {
+    vi.useFakeTimers();
     const blob = new Blob(['png'], { type: 'image/png' });
     const toBlob = vi.fn((callback: BlobCallback, type?: string) => {
       expect(type).toBe('image/png');
@@ -35,7 +36,11 @@ describe('downloadCanvasPng', () => {
     const anchor = click.mock.instances[0] as HTMLAnchorElement;
     expect(anchor.download).toBe('firefly-lights-20261220-070509.png');
     expect(anchor.href).toContain('blob:mock-url');
+    // revoke はダウンロード開始を妨げないよう遅延される
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 

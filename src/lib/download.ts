@@ -22,7 +22,11 @@ export function downloadCanvasPng(canvas: HTMLCanvasElement, now: Date = new Dat
     anchor.href = url;
     anchor.download = canvasPngFilename(now);
     anchor.click();
-    URL.revokeObjectURL(url);
+    // 一部ブラウザでは click 直後の revoke でダウンロードが始まる前に
+    // URL が無効化されることがあるため、少し遅らせて解放する
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 100);
   }, 'image/png');
   return true;
 }

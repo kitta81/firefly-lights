@@ -177,8 +177,8 @@ describe('App', () => {
     expect(screen.getByText('ホタル 0 ヒキ')).toBeInTheDocument();
   });
 
-  it('ガゾウ ホゾン ボタンでキャンバスを PNG として保存できる', async () => {
-    const user = userEvent.setup();
+  it('ガゾウ ホゾン ボタンでキャンバスを PNG として保存できる', () => {
+    vi.useFakeTimers();
     const toBlob = vi.fn((callback: BlobCallback) =>
       callback(new Blob(['png'], { type: 'image/png' })),
     );
@@ -193,12 +193,14 @@ describe('App', () => {
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => undefined);
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'ガゾウ ホゾン' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ガゾウ ホゾン' }));
     expect(toBlob).toHaveBeenCalledTimes(1);
     expect((toBlob.mock.calls[0] as unknown[])[1]).toBe('image/png');
     expect(click).toHaveBeenCalledTimes(1);
     const anchor = click.mock.instances[0] as HTMLAnchorElement;
     expect(anchor.download).toMatch(/^firefly-lights-\d{8}-\d{6}\.png$/);
+    vi.advanceTimersByTime(100);
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 });
