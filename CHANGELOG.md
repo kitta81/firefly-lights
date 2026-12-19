@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.4.0...firefly-lights-v0.5.0) (2026-12-19)
+
+
+### 新機能
+
+* キャンバスの画像保存ボタンを追加する ([#29](https://github.com/kitta81/firefly-lights/issues/29)) ([27f5f5b](https://github.com/kitta81/firefly-lights/commit/27f5f5bc0d492beef2af821e40b6caf90b4138c3))
+
 ## [0.4.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.3.0...firefly-lights-v0.4.0) (2026-12-18)
 
 
