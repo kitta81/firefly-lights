@@ -195,7 +195,7 @@ describe('App', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'ガゾウ ホゾン' }));
     expect(toBlob).toHaveBeenCalledTimes(1);
-    expect(toBlob.mock.calls[0][1]).toBe('image/png');
+    expect((toBlob.mock.calls[0] as unknown[])[1]).toBe('image/png');
     expect(click).toHaveBeenCalledTimes(1);
     const anchor = click.mock.instances[0] as HTMLAnchorElement;
     expect(anchor.download).toMatch(/^firefly-lights-\d{8}-\d{6}\.png$/);

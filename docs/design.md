@@ -10,19 +10,20 @@
 
 ## 2. 主要モジュールと責務
 
-| ファイル                           | 主な要素                                                                                                          | 責務                                                                                                                           |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `src/domain/types.ts`              | `Firefly` / `TrailPoint` / `FireflySettings`                                                                      | ホタル・軌跡・設定のデータの形の定義                                                                                           |
-| `src/domain/colors.ts`             | `FIREFLY_COLORS` / `FIREFLY_COLOR_IDS` / `isFireflyColorId`                                                       | ホタルの色のプリセット（4色）と ID の検証                                                                                      |
-| `src/domain/sizes.ts`              | `FIREFLY_SIZES` / `FIREFLY_SIZE_IDS` / `isFireflySizeId`                                                          | ホタルの大きさのプリセット（3段階、半径への倍率）と ID の検証                                                                  |
-| `src/domain/counts.ts`             | `FIREFLY_MAX_COUNTS` / `FIREFLY_MAX_COUNT_IDS` / `isFireflyMaxCountId`                                            | ホタルの数の上限のプリセット（3段階、60/150/300ヒキ）と ID の検証                                                              |
-| `src/domain/backgrounds.ts`        | `BACKGROUNDS` / `BACKGROUND_IDS` / `isBackgroundId`                                                               | 背景の明るさのプリセット（ヨル／ユウガタ、空・木々・ヴィネット・外側背景色）と ID の検証                                       |
-| `src/domain/logic.ts`              | `noteFrequencyForX` / `spawnCountForDistance` / `spawnFirefliesAlongTrail` / `stepFirefly` / `isAlive` / `glowAt` | 音階の決定、軌跡からの生成、移動、寿命判定、明るさの計算。すべて純粋関数で、乱数は引数で渡す                                   |
-| `src/domain/render.ts`             | `drawBackground` / `drawFirefly` / `drawScene`                                                                    | 背景（ヨル／ユウガタの森）とホタルの描画。Canvas の描画命令だけを担う                                                          |
-| `src/domain/storage.ts`            | `loadSettings` / `saveSettings`                                                                                   | 設定の localStorage との読み書き、スキーマの検証                                                                               |
-| `src/lib/audio.ts`                 | `createTonePlayer`                                                                                                | Web Audio でのトーン再生。AudioContext の遅延生成とミュートを担う                                                              |
-| `src/components/FireflyCanvas.tsx` | `FireflyCanvas`                                                                                                   | 全画面キャンバス。ポインター操作からの生成、requestAnimationFrame による移動と描画のループ、クリア信号の受け取り               |
-| `src/App.tsx`                      | `App` コンポーネント                                                                                              | 組み立て専用。サウンド設定・ホタルの色と大きさと数の上限と背景・ホタル数・クリア信号の状態と、タイトル・ボタンの UI だけを持つ |
+| ファイル                           | 主な要素                                                                                                          | 責務                                                                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/domain/types.ts`              | `Firefly` / `TrailPoint` / `FireflySettings`                                                                      | ホタル・軌跡・設定のデータの形の定義                                                                                                             |
+| `src/domain/colors.ts`             | `FIREFLY_COLORS` / `FIREFLY_COLOR_IDS` / `isFireflyColorId`                                                       | ホタルの色のプリセット（4色）と ID の検証                                                                                                        |
+| `src/domain/sizes.ts`              | `FIREFLY_SIZES` / `FIREFLY_SIZE_IDS` / `isFireflySizeId`                                                          | ホタルの大きさのプリセット（3段階、半径への倍率）と ID の検証                                                                                    |
+| `src/domain/counts.ts`             | `FIREFLY_MAX_COUNTS` / `FIREFLY_MAX_COUNT_IDS` / `isFireflyMaxCountId`                                            | ホタルの数の上限のプリセット（3段階、60/150/300ヒキ）と ID の検証                                                                                |
+| `src/domain/backgrounds.ts`        | `BACKGROUNDS` / `BACKGROUND_IDS` / `isBackgroundId`                                                               | 背景の明るさのプリセット（ヨル／ユウガタ、空・木々・ヴィネット・外側背景色）と ID の検証                                                         |
+| `src/domain/logic.ts`              | `noteFrequencyForX` / `spawnCountForDistance` / `spawnFirefliesAlongTrail` / `stepFirefly` / `isAlive` / `glowAt` | 音階の決定、軌跡からの生成、移動、寿命判定、明るさの計算。すべて純粋関数で、乱数は引数で渡す                                                     |
+| `src/domain/render.ts`             | `drawBackground` / `drawFirefly` / `drawScene`                                                                    | 背景（ヨル／ユウガタの森）とホタルの描画。Canvas の描画命令だけを担う                                                                            |
+| `src/domain/storage.ts`            | `loadSettings` / `saveSettings`                                                                                   | 設定の localStorage との読み書き、スキーマの検証                                                                                                 |
+| `src/lib/audio.ts`                 | `createTonePlayer`                                                                                                | Web Audio でのトーン再生。AudioContext の遅延生成とミュートを担う                                                                                |
+| `src/lib/download.ts`              | `downloadCanvasPng` / `canvasPngFilename`                                                                         | キャンバスの PNG 化と日時入りファイル名でのダウンロード。失敗しても例外を外へ出さない                                                            |
+| `src/components/FireflyCanvas.tsx` | `FireflyCanvas`                                                                                                   | 全画面キャンバス。ポインター操作からの生成、requestAnimationFrame による移動と描画のループ、クリア信号の受け取り、画像保存用の canvas ref の公開 |
+| `src/App.tsx`                      | `App` コンポーネント                                                                                              | 組み立て専用。サウンド設定・ホタルの色と大きさと数の上限と背景・ホタル数・クリア信号の状態と、タイトル・ボタン（画像保存含む）の UI だけを持つ   |
 
 - `src/main.tsx`: エントリポイント。Mantine のスタイルを読み込み、`App` を `React.StrictMode` で描画する
 - テスト: `src/App.test.tsx`（画面を通した統合テスト）と、対象モジュールの隣に同居させた単体テスト（`src/domain/*.test.ts`、`src/lib/*.test.ts`、`src/components/*.test.tsx`）
@@ -39,7 +40,7 @@
 - キャンバスのサイズは CSS ピクセルで扱い、`devicePixelRatio`（上限 2）で `setTransform` して描く。リサイズ時にサイズを更新する
 - ポインター操作は `pointerdown` / `pointermove` / `pointerup` / `pointerleave` / `pointercancel` で扱う。タッチでのスクロールを防ぐため `touch-action: none` を指定する
 - 音は、ホタルが生まれたときに、その位置の x 座標から決めた周波数で 1 回鳴らす。AudioContext はユーザー操作のタイミングで作る
-- 保存処理は失敗しても例外を外へ出さない（容量超過などでもアプリを止めない）
+- 保存処理は失敗しても例外を外へ出さない（容量超過などでもアプリを止めない）。画像保存（PNG ダウンロード）も同様に、Blob が得られなければ何もせず終える
 
 ### スキーマ移行の方式
 

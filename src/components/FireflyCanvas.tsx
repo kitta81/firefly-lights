@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 import { drawScene } from '../domain/render';
 import {
   isAlive,
@@ -25,6 +26,8 @@ type FireflyCanvasProps = {
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
+  /** 画像保存など、外部から canvas 要素を参照するための ref（任意） */
+  canvasRef?: RefObject<HTMLCanvasElement | null>;
 };
 
 // 画面いっぱいのキャンバス。なぞるとホタルが生まれ、アニメーションで漂う。
@@ -36,8 +39,10 @@ export function FireflyCanvas({
   soundOn,
   clearSignal,
   onCountChange,
+  canvasRef: externalCanvasRef,
 }: FireflyCanvasProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const internalCanvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef = externalCanvasRef ?? internalCanvasRef;
   const firefliesRef = useRef<Firefly[]>([]);
   const nextIdRef = useRef(1);
   const drawingRef = useRef(false);
@@ -124,7 +129,7 @@ export function FireflyCanvas({
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [canvasRef]);
 
   const pointFromEvent = (e: React.PointerEvent<HTMLCanvasElement>): TrailPoint => {
     const rect = canvasRef.current?.getBoundingClientRect();
