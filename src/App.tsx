@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -19,6 +19,7 @@ import type { FireflyMaxCountId } from './domain/counts';
 import type { FireflySizeId } from './domain/sizes';
 import { loadSettings, saveSettings } from './domain/storage';
 import { FireflyCanvas } from './components/FireflyCanvas';
+import { downloadCanvasPng } from './lib/download';
 
 // ヒカリのモリ。画面をなぞるとホタルが舞うインタラクティブ作品。
 // 表示ラベルには漢字を使わない（フォントの都合。pomodoro-timer と同じルール）。
@@ -30,6 +31,7 @@ export default function App() {
   const [backgroundId, setBackgroundId] = useState<BackgroundId>(() => loadSettings().backgroundId);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -61,6 +63,12 @@ export default function App() {
     saveSettings({ soundOn, colorId, sizeId, maxCountId, backgroundId: value });
   };
 
+  const handleSaveImage = () => {
+    if (canvasRef.current !== null) {
+      downloadCanvasPng(canvasRef.current);
+    }
+  };
+
   const handleClear = () => {
     setClearSignal((prev) => prev + 1);
     setCount(0);
@@ -82,6 +90,7 @@ export default function App() {
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
+            canvasRef={canvasRef}
           />
         </Box>
         <Box pos="absolute" top={0} left={0} right={0} p="md" style={{ pointerEvents: 'none' }}>
@@ -143,6 +152,14 @@ export default function App() {
                 aria-label={soundOn ? 'サウンド：オン' : 'サウンド：オフ'}
               >
                 {soundOn ? 'サウンド：オン' : 'サウンド：オフ'}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleSaveImage}
+                aria-label="ガゾウ ホゾン"
+              >
+                ガゾウ ホゾン
               </Button>
               <Button variant="default" size="sm" onClick={handleClear} aria-label="クリア">
                 クリア
