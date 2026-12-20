@@ -203,4 +203,37 @@ describe('App', () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
+
+  it('セッテイ リセットで全設定が既定に戻り保存される', async () => {
+    localStorage.setItem(
+      'firefly-lights-settings',
+      JSON.stringify({
+        version: 5,
+        soundOn: false,
+        colorId: 'kiiro',
+        sizeId: 'ookii',
+        maxCountId: 'sukunai',
+        backgroundId: 'yuugata',
+      }),
+    );
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'セッテイ リセット' }));
+    expect(screen.getByRole('button', { name: 'サウンド：オン' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'ミドリ' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'フツウ' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '150' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'ヨル' })).toBeChecked();
+    expect(JSON.parse(localStorage.getItem('firefly-lights-settings') as string)).toEqual({
+      version: 5,
+      soundOn: true,
+      colorId: 'midori',
+      sizeId: 'futsuu',
+      maxCountId: 'futsuu',
+      backgroundId: 'yoru',
+    });
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'ミドリ' })).toBeChecked();
+  });
 });

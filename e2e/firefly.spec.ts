@@ -36,3 +36,10 @@ test('マニフェストが読み込まれている', async ({ page }) => {
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(href).toContain('manifest.webmanifest');
 });
+
+test('セッテイ リセットで設定が既定に戻る', async ({ page }) => {
+  await page.getByRole('button', { name: 'サウンド：オン' }).click();
+  await expect(page.getByRole('button', { name: 'サウンド：オフ' })).toBeVisible();
+  await page.getByRole('button', { name: 'セッテイ リセット' }).click();
+  await expect(page.getByRole('button', { name: 'サウンド：オン' })).toBeVisible();
+});
