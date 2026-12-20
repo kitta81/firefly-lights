@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.5.0...firefly-lights-v0.6.0) (2026-12-20)
+
+
+### 新機能
+
+* 設定のリセットボタンを追加 ([#32](https://github.com/kitta81/firefly-lights/issues/32)) ([01cd684](https://github.com/kitta81/firefly-lights/commit/01cd6846474bdd787056003c899c526cf6033072))
+
 ## [0.5.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.4.0...firefly-lights-v0.5.0) (2026-12-19)
 
 
