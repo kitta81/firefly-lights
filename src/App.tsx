@@ -75,7 +75,7 @@ export default function App() {
     setSizeId(DEFAULT_SETTINGS.sizeId);
     setMaxCountId(DEFAULT_SETTINGS.maxCountId);
     setBackgroundId(DEFAULT_SETTINGS.backgroundId);
-    saveSettings({ ...DEFAULT_SETTINGS });
+    saveSettings(DEFAULT_SETTINGS);
   };
 
   const handleClear = () => {
