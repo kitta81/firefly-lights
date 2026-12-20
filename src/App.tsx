@@ -17,7 +17,7 @@ import { FIREFLY_SIZES, FIREFLY_SIZE_IDS, isFireflySizeId } from './domain/sizes
 import { FIREFLY_MAX_COUNTS, FIREFLY_MAX_COUNT_IDS, isFireflyMaxCountId } from './domain/counts';
 import type { FireflyMaxCountId } from './domain/counts';
 import type { FireflySizeId } from './domain/sizes';
-import { loadSettings, saveSettings } from './domain/storage';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './domain/storage';
 import { FireflyCanvas } from './components/FireflyCanvas';
 import { downloadCanvasPng } from './lib/download';
 
@@ -67,6 +67,15 @@ export default function App() {
     if (canvasRef.current !== null) {
       downloadCanvasPng(canvasRef.current);
     }
+  };
+
+  const handleResetSettings = () => {
+    setSoundOn(DEFAULT_SETTINGS.soundOn);
+    setColorId(DEFAULT_SETTINGS.colorId);
+    setSizeId(DEFAULT_SETTINGS.sizeId);
+    setMaxCountId(DEFAULT_SETTINGS.maxCountId);
+    setBackgroundId(DEFAULT_SETTINGS.backgroundId);
+    saveSettings({ ...DEFAULT_SETTINGS });
   };
 
   const handleClear = () => {
@@ -160,6 +169,14 @@ export default function App() {
                 aria-label="ガゾウ ホゾン"
               >
                 ガゾウ ホゾン
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleResetSettings}
+                aria-label="セッテイ リセット"
+              >
+                セッテイ リセット
               </Button>
               <Button variant="default" size="sm" onClick={handleClear} aria-label="クリア">
                 クリア

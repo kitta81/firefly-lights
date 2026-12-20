@@ -7,7 +7,7 @@ import type { FireflySettings } from './types';
 export const SETTINGS_KEY = 'firefly-lights-settings';
 export const SETTINGS_SCHEMA_VERSION = 5;
 
-const DEFAULT_SETTINGS: FireflySettings = {
+export const DEFAULT_SETTINGS: FireflySettings = {
   soundOn: true,
   colorId: DEFAULT_FIREFLY_COLOR_ID,
   sizeId: DEFAULT_FIREFLY_SIZE_ID,
