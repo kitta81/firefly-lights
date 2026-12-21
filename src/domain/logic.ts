@@ -1,5 +1,7 @@
 import type { Firefly, TrailPoint } from './types';
 import type { FireflyColorId } from './colors';
+import { FIREFLY_BLINK_SPEEDS } from './blinkSpeeds';
+import type { FireflyBlinkSpeedId } from './blinkSpeeds';
 import { FIREFLY_SIZES } from './sizes';
 import type { FireflySizeId } from './sizes';
 
@@ -42,11 +44,14 @@ export function spawnFirefliesAlongTrail(
   rand: () => number,
   colorId: FireflyColorId,
   sizeId: FireflySizeId,
+  blinkSpeedId: FireflyBlinkSpeedId,
 ): { spawned: Firefly[]; nextId: number } {
   if (trail.length === 0) return { spawned: [], nextId: startId };
   if (trail.length === 1) {
     return {
-      spawned: [makeFirefly(startId, trail[0].x, trail[0].y, now, rand, colorId, sizeId)],
+      spawned: [
+        makeFirefly(startId, trail[0].x, trail[0].y, now, rand, colorId, sizeId, blinkSpeedId),
+      ],
       nextId: startId + 1,
     };
   }
@@ -77,7 +82,7 @@ export function spawnFirefliesAlongTrail(
       }
       acc += segment.length;
     }
-    spawned.push(makeFirefly(id, px, py, now, rand, colorId, sizeId));
+    spawned.push(makeFirefly(id, px, py, now, rand, colorId, sizeId, blinkSpeedId));
     id += 1;
   }
   return { spawned, nextId: id };
@@ -91,6 +96,7 @@ function makeFirefly(
   rand: () => number,
   colorId: FireflyColorId,
   sizeId: FireflySizeId,
+  blinkSpeedId: FireflyBlinkSpeedId,
 ): Firefly {
   return {
     id,
@@ -100,7 +106,7 @@ function makeFirefly(
     vy: -(8 + rand() * 12),
     size: (1.5 + rand() * 2) * FIREFLY_SIZES[sizeId].scale,
     phase: rand() * Math.PI * 2,
-    blinkSpeed: 2 + rand() * 3,
+    blinkSpeed: (2 + rand() * 3) * FIREFLY_BLINK_SPEEDS[blinkSpeedId].scale,
     bornAt: now,
     lifeMs: 6000 + rand() * 6000,
     colorId,

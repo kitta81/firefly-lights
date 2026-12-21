@@ -9,6 +9,8 @@ import {
   stepFirefly,
 } from '../domain/logic';
 import { DEFAULT_BACKGROUND_ID } from '../domain/backgrounds';
+import { DEFAULT_FIREFLY_BLINK_SPEED_ID } from '../domain/blinkSpeeds';
+import type { FireflyBlinkSpeedId } from '../domain/blinkSpeeds';
 import type { BackgroundId } from '../domain/backgrounds';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, FIREFLY_MAX_COUNTS } from '../domain/counts';
 import type { FireflyColorId } from '../domain/colors';
@@ -23,6 +25,8 @@ type FireflyCanvasProps = {
   maxCount?: number;
   /** 背景の明るさ（既定はヨル） */
   backgroundId?: BackgroundId;
+  /** 点滅速度（既定はフツウ） */
+  blinkSpeedId?: FireflyBlinkSpeedId;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -36,6 +40,7 @@ export function FireflyCanvas({
   sizeId,
   maxCount = FIREFLY_MAX_COUNTS[DEFAULT_FIREFLY_MAX_COUNT_ID].max,
   backgroundId = DEFAULT_BACKGROUND_ID,
+  blinkSpeedId = DEFAULT_FIREFLY_BLINK_SPEED_ID,
   soundOn,
   clearSignal,
   onCountChange,
@@ -149,6 +154,7 @@ export function FireflyCanvas({
       Math.random,
       colorId,
       sizeId,
+      blinkSpeedId,
     );
     nextIdRef.current = nextId;
     if (spawned.length === 0) return;

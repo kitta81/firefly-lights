@@ -71,7 +71,15 @@ describe('spawnCountForDistance', () => {
 describe('spawnFirefliesAlongTrail', () => {
   it('点が 1 つだけのとき、その場所に 1 ヒキ生まれる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
-    const { spawned, nextId } = spawnFirefliesAlongTrail(trail, 1000, 7, fixedRand, 'ao', 'futsuu', 'futsuu');
+    const { spawned, nextId } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      7,
+      fixedRand,
+      'ao',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(1);
     expect(spawned[0].id).toBe(7);
     expect(nextId).toBe(8);
@@ -82,7 +90,15 @@ describe('spawnFirefliesAlongTrail', () => {
 
   it('選んだ色でホタルが生まれる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'pink', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'pink',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(1);
     expect(spawned[0].colorId).toBe('pink');
   });
@@ -92,7 +108,15 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 0, y: 0, t: 0 },
       { x: 48, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'kiiro', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'kiiro',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(3);
     expect(spawned.map((f) => f.colorId)).toEqual(['kiiro', 'kiiro', 'kiiro']);
   });
@@ -134,7 +158,15 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 0, y: 0, t: 0 },
       { x: 48, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'midori',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(3);
     expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
     expect(spawned.map((f) => f.y)).toEqual([0, 0, 0]);
@@ -147,7 +179,15 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 16, y: 0, t: 50 },
       { x: 48, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'midori',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(3);
     expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
   });
@@ -158,7 +198,15 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 0, y: 0, t: 50 },
       { x: 48, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'midori',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(3);
     expect(spawned.map((f) => f.x)).toEqual([8, 24, 40]);
   });
@@ -168,18 +216,42 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 0, y: 0, t: 0 },
       { x: 5, y: 0, t: 100 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'midori',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(0);
   });
 
   it('点がないときは生まれない', () => {
-    const { spawned } = spawnFirefliesAlongTrail([], 1000, 1, fixedRand, 'midori', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      [],
+      1000,
+      1,
+      fixedRand,
+      'midori',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned).toHaveLength(0);
   });
 
   it('生まれたホタルの大きさ・寿命・明滅が範囲内になる', () => {
     const trail: TrailPoint[] = [{ x: 10, y: 10, t: 0 }];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'midori', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'midori',
+      'futsuu',
+      'futsuu',
+    );
     const f = spawned[0];
     expect(f.size).toBeGreaterThanOrEqual(1.5);
     expect(f.size).toBeLessThanOrEqual(3.5);
