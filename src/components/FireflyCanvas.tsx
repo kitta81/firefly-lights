@@ -162,8 +162,13 @@ export function FireflyCanvas({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    // jsdom には setPointerCapture がないため、ある環境でのみ呼ぶ
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    // setPointerCapture は、ポインタが既に無効な場合（jsdom の合成イベント等）に
+    // 例外を投げることがある。キャプチャできなくても描画は続ける
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // キャプチャ失敗は無視する
+    }
     drawingRef.current = true;
     const point = pointFromEvent(e);
     lastPointRef.current = point;
