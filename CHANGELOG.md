@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.6.0...firefly-lights-v0.7.0) (2026-12-21)
+
+
+### 新機能
+
+* 点滅速度設定を追加する ([#36](https://github.com/kitta81/firefly-lights/issues/36)) ([550a16e](https://github.com/kitta81/firefly-lights/commit/550a16e231e46ddd0ebe0822f524e9c8a50d66a8))
+
 ## [0.6.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.5.0...firefly-lights-v0.6.0) (2026-12-20)
 
 
