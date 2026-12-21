@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 
@@ -112,7 +112,11 @@ describe('App', () => {
   it('ホタルの大きさを3段階から選べ、既定はフツウである', () => {
     render(<App />);
     expect(screen.getByRole('radio', { name: 'チイサイ' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'フツウ' })).toBeChecked();
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'ホタルの オオキサ' })).getByRole('radio', {
+        name: 'フツウ',
+      }),
+    ).toBeChecked();
     expect(screen.getByRole('radio', { name: 'オオキイ' })).toBeInTheDocument();
   });
 
@@ -160,10 +164,30 @@ describe('App', () => {
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw as string).backgroundId).toBe('yuugata');
-    expect(JSON.parse(raw as string).version).toBe(5);
+    expect(JSON.parse(raw as string).version).toBe(6);
     unmount();
     render(<App />);
     expect(screen.getByRole('radio', { name: 'ユウガタ' })).toBeChecked();
+  });
+
+  it('ホタルの点滅速度を3段階から選べ、既定はフツウである', () => {
+    render(<App />);
+    const group = within(screen.getByRole('radiogroup', { name: 'ホタルの テンメツ' }));
+    expect(group.getByRole('radio', { name: 'ユックリ' })).toBeInTheDocument();
+    expect(group.getByRole('radio', { name: 'フツウ' })).toBeChecked();
+    expect(group.getByRole('radio', { name: 'ハヤイ' })).toBeInTheDocument();
+  });
+
+  it('選んだ点滅速度は保存され、再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(screen.getByRole('radio', { name: 'ハヤイ' }));
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(raw).not.toBeNull();
+    expect(JSON.parse(raw as string).blinkSpeedId).toBe('hayai');
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('radio', { name: 'ハヤイ' })).toBeChecked();
   });
 
   it('なぞるとホタルの数が増え、クリアで 0 に戻る', () => {
@@ -208,12 +232,13 @@ describe('App', () => {
     localStorage.setItem(
       'firefly-lights-settings',
       JSON.stringify({
-        version: 5,
+        version: 6,
         soundOn: false,
         colorId: 'kiiro',
         sizeId: 'ookii',
         maxCountId: 'sukunai',
         backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
       }),
     );
     const user = userEvent.setup();
@@ -221,16 +246,26 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'セッテイ リセット' }));
     expect(screen.getByRole('button', { name: 'サウンド：オン' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'ミドリ' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'フツウ' })).toBeChecked();
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'ホタルの オオキサ' })).getByRole('radio', {
+        name: 'フツウ',
+      }),
+    ).toBeChecked();
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'ホタルの テンメツ' })).getByRole('radio', {
+        name: 'フツウ',
+      }),
+    ).toBeChecked();
     expect(screen.getByRole('radio', { name: '150' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'ヨル' })).toBeChecked();
     expect(JSON.parse(localStorage.getItem('firefly-lights-settings') as string)).toEqual({
-      version: 5,
+      version: 6,
       soundOn: true,
       colorId: 'midori',
       sizeId: 'futsuu',
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
+      blinkSpeedId: 'futsuu',
     });
     unmount();
     render(<App />);

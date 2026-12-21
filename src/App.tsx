@@ -10,6 +10,12 @@ import {
   Title,
 } from '@mantine/core';
 import { BACKGROUNDS, BACKGROUND_IDS, isBackgroundId } from './domain/backgrounds';
+import {
+  FIREFLY_BLINK_SPEEDS,
+  FIREFLY_BLINK_SPEED_IDS,
+  isFireflyBlinkSpeedId,
+} from './domain/blinkSpeeds';
+import type { FireflyBlinkSpeedId } from './domain/blinkSpeeds';
 import type { BackgroundId } from './domain/backgrounds';
 import { FIREFLY_COLORS, FIREFLY_COLOR_IDS, isFireflyColorId } from './domain/colors';
 import type { FireflyColorId } from './domain/colors';
@@ -29,6 +35,9 @@ export default function App() {
   const [sizeId, setSizeId] = useState<FireflySizeId>(() => loadSettings().sizeId);
   const [maxCountId, setMaxCountId] = useState<FireflyMaxCountId>(() => loadSettings().maxCountId);
   const [backgroundId, setBackgroundId] = useState<BackgroundId>(() => loadSettings().backgroundId);
+  const [blinkSpeedId, setBlinkSpeedId] = useState<FireflyBlinkSpeedId>(
+    () => loadSettings().blinkSpeedId,
+  );
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,31 +45,37 @@ export default function App() {
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    saveSettings({ soundOn: next, colorId, sizeId, maxCountId, backgroundId });
+    saveSettings({ soundOn: next, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId });
   };
 
   const handleColorChange = (value: string) => {
     if (!isFireflyColorId(value)) return;
     setColorId(value);
-    saveSettings({ soundOn, colorId: value, sizeId, maxCountId, backgroundId });
+    saveSettings({ soundOn, colorId: value, sizeId, maxCountId, backgroundId, blinkSpeedId });
   };
 
   const handleSizeChange = (value: string) => {
     if (!isFireflySizeId(value)) return;
     setSizeId(value);
-    saveSettings({ soundOn, colorId, sizeId: value, maxCountId, backgroundId });
+    saveSettings({ soundOn, colorId, sizeId: value, maxCountId, backgroundId, blinkSpeedId });
   };
 
   const handleMaxCountChange = (value: string) => {
     if (!isFireflyMaxCountId(value)) return;
     setMaxCountId(value);
-    saveSettings({ soundOn, colorId, sizeId, maxCountId: value, backgroundId });
+    saveSettings({ soundOn, colorId, sizeId, maxCountId: value, backgroundId, blinkSpeedId });
   };
 
   const handleBackgroundChange = (value: string) => {
     if (!isBackgroundId(value)) return;
     setBackgroundId(value);
-    saveSettings({ soundOn, colorId, sizeId, maxCountId, backgroundId: value });
+    saveSettings({ soundOn, colorId, sizeId, maxCountId, backgroundId: value, blinkSpeedId });
+  };
+
+  const handleBlinkSpeedChange = (value: string) => {
+    if (!isFireflyBlinkSpeedId(value)) return;
+    setBlinkSpeedId(value);
+    saveSettings({ soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId: value });
   };
 
   const handleSaveImage = () => {
@@ -75,6 +90,7 @@ export default function App() {
     setSizeId(DEFAULT_SETTINGS.sizeId);
     setMaxCountId(DEFAULT_SETTINGS.maxCountId);
     setBackgroundId(DEFAULT_SETTINGS.backgroundId);
+    setBlinkSpeedId(DEFAULT_SETTINGS.blinkSpeedId);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -96,6 +112,7 @@ export default function App() {
             sizeId={sizeId}
             maxCount={FIREFLY_MAX_COUNTS[maxCountId].max}
             backgroundId={backgroundId}
+            blinkSpeedId={blinkSpeedId}
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
@@ -150,6 +167,16 @@ export default function App() {
                 aria-label="ハイケイ"
                 data={BACKGROUND_IDS.map((id) => ({
                   label: BACKGROUNDS[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                value={blinkSpeedId}
+                onChange={handleBlinkSpeedChange}
+                aria-label="ホタルの テンメツ"
+                data={FIREFLY_BLINK_SPEED_IDS.map((id) => ({
+                  label: FIREFLY_BLINK_SPEEDS[id].label,
                   value: id,
                 }))}
               />
