@@ -17,8 +17,13 @@ import {
 } from './domain/blinkSpeeds';
 import type { FireflyBlinkSpeedId } from './domain/blinkSpeeds';
 import type { BackgroundId } from './domain/backgrounds';
-import { FIREFLY_COLORS, FIREFLY_COLOR_IDS, isFireflyColorId } from './domain/colors';
-import type { FireflyColorId } from './domain/colors';
+import {
+  FIREFLY_AUTO_COLOR_LABEL,
+  FIREFLY_COLORS,
+  FIREFLY_COLOR_MODE_IDS,
+  isFireflyColorModeId,
+} from './domain/colors';
+import type { FireflyColorModeId } from './domain/colors';
 import { FIREFLY_SIZES, FIREFLY_SIZE_IDS, isFireflySizeId } from './domain/sizes';
 import { FIREFLY_MAX_COUNTS, FIREFLY_MAX_COUNT_IDS, isFireflyMaxCountId } from './domain/counts';
 import type { FireflyMaxCountId } from './domain/counts';
@@ -31,7 +36,7 @@ import { downloadCanvasPng } from './lib/download';
 // 表示ラベルには漢字を使わない（フォントの都合。pomodoro-timer と同じルール）。
 export default function App() {
   const [soundOn, setSoundOn] = useState(() => loadSettings().soundOn);
-  const [colorId, setColorId] = useState<FireflyColorId>(() => loadSettings().colorId);
+  const [colorId, setColorId] = useState<FireflyColorModeId>(() => loadSettings().colorId);
   const [sizeId, setSizeId] = useState<FireflySizeId>(() => loadSettings().sizeId);
   const [maxCountId, setMaxCountId] = useState<FireflyMaxCountId>(() => loadSettings().maxCountId);
   const [backgroundId, setBackgroundId] = useState<BackgroundId>(() => loadSettings().backgroundId);
@@ -49,7 +54,7 @@ export default function App() {
   };
 
   const handleColorChange = (value: string) => {
-    if (!isFireflyColorId(value)) return;
+    if (!isFireflyColorModeId(value)) return;
     setColorId(value);
     saveSettings({ soundOn, colorId: value, sizeId, maxCountId, backgroundId, blinkSpeedId });
   };
@@ -135,8 +140,8 @@ export default function App() {
                 value={colorId}
                 onChange={handleColorChange}
                 aria-label="ホタルの イロ"
-                data={FIREFLY_COLOR_IDS.map((id) => ({
-                  label: FIREFLY_COLORS[id].label,
+                data={FIREFLY_COLOR_MODE_IDS.map((id) => ({
+                  label: id === 'auto' ? FIREFLY_AUTO_COLOR_LABEL : FIREFLY_COLORS[id].label,
                   value: id,
                 }))}
               />

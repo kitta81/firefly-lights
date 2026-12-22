@@ -3,7 +3,10 @@ import {
   DEFAULT_FIREFLY_COLOR_ID,
   FIREFLY_COLORS,
   FIREFLY_COLOR_IDS,
+  FIREFLY_COLOR_MODE_IDS,
   isFireflyColorId,
+  isFireflyColorModeId,
+  resolveFireflyColorId,
 } from './colors';
 
 describe('FIREFLY_COLORS', () => {
@@ -35,6 +38,32 @@ describe('FIREFLY_COLORS', () => {
         }
       }
     }
+  });
+});
+
+describe('色モード（オート）', () => {
+  it('選択肢は4色＋オート', () => {
+    expect(FIREFLY_COLOR_MODE_IDS).toEqual(['midori', 'kiiro', 'ao', 'pink', 'auto']);
+    expect(isFireflyColorModeId('auto')).toBe(true);
+    expect(isFireflyColorModeId('aka')).toBe(false);
+    // ホタル1ヒキの色としてはオートは無効
+    expect(isFireflyColorId('auto')).toBe(false);
+  });
+
+  it('オートでは通し番号で4色を順に巡回する', () => {
+    expect([0, 1, 2, 3, 4, 5].map((n) => resolveFireflyColorId('auto', n))).toEqual([
+      'midori',
+      'kiiro',
+      'ao',
+      'pink',
+      'midori',
+      'kiiro',
+    ]);
+  });
+
+  it('固定色では通し番号によらずその色になる', () => {
+    expect(resolveFireflyColorId('ao', 0)).toBe('ao');
+    expect(resolveFireflyColorId('ao', 3)).toBe('ao');
   });
 });
 

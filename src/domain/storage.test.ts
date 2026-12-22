@@ -320,6 +320,46 @@ describe('loadSettings（点滅速度）', () => {
   });
 });
 
+describe('loadSettings（色オート）', () => {
+  it('スキーマ v6 のデータは全て引き継ぐ', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 6,
+        soundOn: false,
+        colorId: 'ao',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      soundOn: false,
+      colorId: 'ao',
+      sizeId: 'ookii',
+      maxCountId: 'ooi',
+      backgroundId: 'yuugata',
+      blinkSpeedId: 'hayai',
+    });
+  });
+
+  it('v7 のオートは読み込め、v6 のオートは既定に戻る', () => {
+    const base = {
+      soundOn: true,
+      colorId: 'auto',
+      sizeId: 'futsuu',
+      maxCountId: 'futsuu',
+      backgroundId: 'yoru',
+      blinkSpeedId: 'futsuu',
+    };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ version: 7, ...base }));
+    expect(loadSettings().colorId).toBe('auto');
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ version: 6, ...base }));
+    expect(loadSettings().colorId).toBe('midori');
+  });
+});
+
 describe('saveSettings', () => {
   it('バージョン付きで保存する', () => {
     saveSettings({
