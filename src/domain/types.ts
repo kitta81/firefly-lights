@@ -1,7 +1,7 @@
 // ホタル1ヒキの状態。位置・速度・明滅・寿命と、光の残像用の軌跡を持つ。
 import type { BackgroundId } from './backgrounds';
 import type { FireflyBlinkSpeedId } from './blinkSpeeds';
-import type { FireflyColorId } from './colors';
+import type { FireflyColorId, FireflyColorModeId } from './colors';
 import type { FireflyMaxCountId } from './counts';
 import type { FireflySizeId } from './sizes';
 
@@ -26,7 +26,8 @@ export type TrailPoint = { x: number; y: number; t: number };
 // 保存する設定。サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度。
 export type FireflySettings = {
   soundOn: boolean;
-  colorId: FireflyColorId;
+  /** 色の選択モード（4色＋オート）。ホタル1ヒキの色は Firefly.colorId 側 */
+  colorId: FireflyColorModeId;
   sizeId: FireflySizeId;
   maxCountId: FireflyMaxCountId;
   backgroundId: BackgroundId;

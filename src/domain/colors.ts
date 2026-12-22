@@ -20,3 +20,32 @@ export const DEFAULT_FIREFLY_COLOR_ID: FireflyColorId = 'midori';
 export function isFireflyColorId(value: unknown): value is FireflyColorId {
   return typeof value === 'string' && (FIREFLY_COLOR_IDS as readonly string[]).includes(value);
 }
+
+/**
+ * 色の選択肢。4色に加え、生まれるたびに4色を順に巡回する「オート」を含む。
+ * 設定に保存するのはこのモードで、ホタル1ヒキの色は常に4色のいずれかになる。
+ */
+export const FIREFLY_COLOR_MODE_IDS = [...FIREFLY_COLOR_IDS, 'auto'] as const;
+export type FireflyColorModeId = (typeof FIREFLY_COLOR_MODE_IDS)[number];
+
+export const FIREFLY_AUTO_COLOR_LABEL = 'オート';
+
+export function isFireflyColorModeId(value: unknown): value is FireflyColorModeId {
+  return (
+    typeof value === 'string' && (FIREFLY_COLOR_MODE_IDS as readonly string[]).includes(value)
+  );
+}
+
+/**
+ * 選択モードからホタル1ヒキの色を決める。オートでは通し番号（ホタルの id）で
+ * 4色を順に巡回し、なぞるたびに色が自動で変わる。
+ */
+export function resolveFireflyColorId(
+  modeId: FireflyColorModeId,
+  sequence: number,
+): FireflyColorId {
+  if (modeId !== 'auto') return modeId;
+  const index = ((sequence % FIREFLY_COLOR_IDS.length) + FIREFLY_COLOR_IDS.length) %
+    FIREFLY_COLOR_IDS.length;
+  return FIREFLY_COLOR_IDS[index];
+}

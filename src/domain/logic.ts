@@ -1,5 +1,6 @@
 import type { Firefly, TrailPoint } from './types';
-import type { FireflyColorId } from './colors';
+import { resolveFireflyColorId } from './colors';
+import type { FireflyColorModeId } from './colors';
 import { FIREFLY_BLINK_SPEEDS } from './blinkSpeeds';
 import type { FireflyBlinkSpeedId } from './blinkSpeeds';
 import { FIREFLY_SIZES } from './sizes';
@@ -42,7 +43,7 @@ export function spawnFirefliesAlongTrail(
   now: number,
   startId: number,
   rand: () => number,
-  colorId: FireflyColorId,
+  colorId: FireflyColorModeId,
   sizeId: FireflySizeId,
   blinkSpeedId: FireflyBlinkSpeedId,
 ): { spawned: Firefly[]; nextId: number } {
@@ -94,7 +95,7 @@ function makeFirefly(
   y: number,
   now: number,
   rand: () => number,
-  colorId: FireflyColorId,
+  colorId: FireflyColorModeId,
   sizeId: FireflySizeId,
   blinkSpeedId: FireflyBlinkSpeedId,
 ): Firefly {
@@ -109,7 +110,8 @@ function makeFirefly(
     blinkSpeed: (2 + rand() * 3) * FIREFLY_BLINK_SPEEDS[blinkSpeedId].scale,
     bornAt: now,
     lifeMs: 6000 + rand() * 6000,
-    colorId,
+    // オートでは id の順に4色を巡回する（固定色ではその色）
+    colorId: resolveFireflyColorId(colorId, id),
     trail: [{ x, y }],
   };
 }

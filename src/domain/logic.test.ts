@@ -69,6 +69,16 @@ describe('spawnCountForDistance', () => {
 });
 
 describe('spawnFirefliesAlongTrail', () => {
+  it('オートでは生まれるたびに4色を順に巡回する', () => {
+    const trail: TrailPoint[] = [
+      { x: 0, y: 0, t: 1000 },
+      { x: 400, y: 0, t: 1000 },
+    ];
+    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'auto', 'futsuu', 'futsuu');
+    expect(spawned.length).toBeGreaterThanOrEqual(4);
+    expect(spawned.slice(0, 4).map((f) => f.colorId)).toEqual(['kiiro', 'ao', 'pink', 'midori']);
+  });
+
   it('点が 1 つだけのとき、その場所に 1 ヒキ生まれる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
     const { spawned, nextId } = spawnFirefliesAlongTrail(

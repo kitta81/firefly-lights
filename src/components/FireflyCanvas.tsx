@@ -13,13 +13,13 @@ import { DEFAULT_FIREFLY_BLINK_SPEED_ID } from '../domain/blinkSpeeds';
 import type { FireflyBlinkSpeedId } from '../domain/blinkSpeeds';
 import type { BackgroundId } from '../domain/backgrounds';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, FIREFLY_MAX_COUNTS } from '../domain/counts';
-import type { FireflyColorId } from '../domain/colors';
+import type { FireflyColorModeId } from '../domain/colors';
 import type { FireflySizeId } from '../domain/sizes';
 import type { Firefly, TrailPoint } from '../domain/types';
 import { createTonePlayer, type TonePlayer } from '../lib/audio';
 
 type FireflyCanvasProps = {
-  colorId: FireflyColorId;
+  colorId: FireflyColorModeId;
   sizeId: FireflySizeId;
   /** 画面上のホタルの数の上限（既定はフツウの150ヒキ） */
   maxCount?: number;

@@ -1,12 +1,12 @@
 import { DEFAULT_BACKGROUND_ID, isBackgroundId } from './backgrounds';
 import { DEFAULT_FIREFLY_BLINK_SPEED_ID, isFireflyBlinkSpeedId } from './blinkSpeeds';
-import { DEFAULT_FIREFLY_COLOR_ID, isFireflyColorId } from './colors';
+import { DEFAULT_FIREFLY_COLOR_ID, isFireflyColorModeId } from './colors';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, isFireflyMaxCountId } from './counts';
 import { DEFAULT_FIREFLY_SIZE_ID, isFireflySizeId } from './sizes';
 import type { FireflySettings } from './types';
 
 export const SETTINGS_KEY = 'firefly-lights-settings';
-export const SETTINGS_SCHEMA_VERSION = 6;
+export const SETTINGS_SCHEMA_VERSION = 7;
 
 export const DEFAULT_SETTINGS: FireflySettings = {
   soundOn: true,
@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS: FireflySettings = {
 // スキーマ v3（サウンドと色と大きさ）は全て引き継ぎ、上限と背景は既定（フツウ・ヨル）にする。
 // スキーマ v4（サウンドと色と大きさと上限）は全て引き継ぎ、背景は既定（ヨル）にする。
 // スキーマ v5（サウンドと色と大きさと上限と背景）は全て引き継ぎ、点滅速度は既定（フツウ）にする。
+// スキーマ v6（全設定。色は4色のみ）は全て引き継ぐ。v7 で色に「オート」が加わった。
 export function loadSettings(): FireflySettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -50,7 +51,11 @@ export function loadSettings(): FireflySettings {
         blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
       };
     }
-    if (!isFireflyColorId(colorId)) return { ...DEFAULT_SETTINGS };
+    // v7 から色に「オート」が加わった。v6 以前は4色のみ有効
+    if (!isFireflyColorModeId(colorId)) return { ...DEFAULT_SETTINGS };
+    if (version !== SETTINGS_SCHEMA_VERSION && colorId === 'auto') {
+      return { ...DEFAULT_SETTINGS };
+    }
     if (version === 2) {
       return {
         soundOn,
@@ -94,8 +99,10 @@ export function loadSettings(): FireflySettings {
         blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
       };
     }
-    if (version !== SETTINGS_SCHEMA_VERSION) return { ...DEFAULT_SETTINGS };
     if (!isFireflyBlinkSpeedId(blinkSpeedId)) return { ...DEFAULT_SETTINGS };
+    if (version !== 6 && version !== SETTINGS_SCHEMA_VERSION) {
+      return { ...DEFAULT_SETTINGS };
+    }
     return { soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId };
   } catch {
     return { ...DEFAULT_SETTINGS };
