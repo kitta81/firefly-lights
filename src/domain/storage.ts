@@ -1,10 +1,6 @@
 import { DEFAULT_BACKGROUND_ID, isBackgroundId } from './backgrounds';
 import { DEFAULT_FIREFLY_BLINK_SPEED_ID, isFireflyBlinkSpeedId } from './blinkSpeeds';
-import {
-  DEFAULT_FIREFLY_COLOR_ID,
-  isFireflyColorId,
-  isFireflyColorModeId,
-} from './colors';
+import { DEFAULT_FIREFLY_COLOR_ID, isFireflyColorModeId } from './colors';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, isFireflyMaxCountId } from './counts';
 import { DEFAULT_FIREFLY_SIZE_ID, isFireflySizeId } from './sizes';
 import type { FireflySettings } from './types';
@@ -57,7 +53,7 @@ export function loadSettings(): FireflySettings {
     }
     // v7 から色に「オート」が加わった。v6 以前は4色のみ有効
     if (!isFireflyColorModeId(colorId)) return { ...DEFAULT_SETTINGS };
-    if (version !== SETTINGS_SCHEMA_VERSION && !isFireflyColorId(colorId)) {
+    if (version !== SETTINGS_SCHEMA_VERSION && colorId === 'auto') {
       return { ...DEFAULT_SETTINGS };
     }
     if (version === 2) {
