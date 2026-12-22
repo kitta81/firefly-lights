@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.7.0...firefly-lights-v0.8.0) (2026-12-22)
+
+
+### 新機能
+
+* ホタルの色が自動で変わるオートモードを追加する ([#39](https://github.com/kitta81/firefly-lights/issues/39)) ([c3f1b6e](https://github.com/kitta81/firefly-lights/commit/c3f1b6e2043d7f8f17faf16858adaaaf75c95471))
+
 ## [0.7.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.6.0...firefly-lights-v0.7.0) (2026-12-21)
 
 
