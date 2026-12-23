@@ -57,7 +57,7 @@ export function loadSettings(): FireflySettings {
     }
     // v7 から色に「オート」が加わった。v6 以前は4色のみ有効
     if (!isFireflyColorModeId(colorId)) return { ...DEFAULT_SETTINGS };
-    if (version !== 7 && version !== SETTINGS_SCHEMA_VERSION && colorId === 'auto') {
+    if (typeof version === 'number' && version < 7 && colorId === 'auto') {
       return { ...DEFAULT_SETTINGS };
     }
     if (version === 2) {
