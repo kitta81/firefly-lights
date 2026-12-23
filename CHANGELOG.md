@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.8.0...firefly-lights-v0.9.0) (2026-12-23)
+
+
+### 新機能
+
+* ホタルの軌跡表示のオン・オフ切り替えを追加する ([#42](https://github.com/kitta81/firefly-lights/issues/42)) ([f01f230](https://github.com/kitta81/firefly-lights/commit/f01f230c36129c8f1d725cfb39b5a4e4289aa535))
+
 ## [0.8.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.7.0...firefly-lights-v0.8.0) (2026-12-22)
 
 
