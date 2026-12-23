@@ -43,6 +43,7 @@ export default function App() {
   const [blinkSpeedId, setBlinkSpeedId] = useState<FireflyBlinkSpeedId>(
     () => loadSettings().blinkSpeedId,
   );
+  const [trailOn, setTrailOn] = useState(() => loadSettings().trailOn);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -50,37 +51,99 @@ export default function App() {
   const toggleSound = () => {
     const next = !soundOn;
     setSoundOn(next);
-    saveSettings({ soundOn: next, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId });
+    saveSettings({
+      soundOn: next,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+    });
   };
 
   const handleColorChange = (value: string) => {
     if (!isFireflyColorModeId(value)) return;
     setColorId(value);
-    saveSettings({ soundOn, colorId: value, sizeId, maxCountId, backgroundId, blinkSpeedId });
+    saveSettings({
+      soundOn,
+      colorId: value,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+    });
   };
 
   const handleSizeChange = (value: string) => {
     if (!isFireflySizeId(value)) return;
     setSizeId(value);
-    saveSettings({ soundOn, colorId, sizeId: value, maxCountId, backgroundId, blinkSpeedId });
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId: value,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+    });
   };
 
   const handleMaxCountChange = (value: string) => {
     if (!isFireflyMaxCountId(value)) return;
     setMaxCountId(value);
-    saveSettings({ soundOn, colorId, sizeId, maxCountId: value, backgroundId, blinkSpeedId });
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId: value,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+    });
   };
 
   const handleBackgroundChange = (value: string) => {
     if (!isBackgroundId(value)) return;
     setBackgroundId(value);
-    saveSettings({ soundOn, colorId, sizeId, maxCountId, backgroundId: value, blinkSpeedId });
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId: value,
+      blinkSpeedId,
+      trailOn,
+    });
   };
 
   const handleBlinkSpeedChange = (value: string) => {
     if (!isFireflyBlinkSpeedId(value)) return;
     setBlinkSpeedId(value);
-    saveSettings({ soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId: value });
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId: value,
+      trailOn,
+    });
+  };
+
+  const toggleTrail = () => {
+    const next = !trailOn;
+    setTrailOn(next);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn: next,
+    });
   };
 
   const handleSaveImage = () => {
@@ -96,6 +159,7 @@ export default function App() {
     setMaxCountId(DEFAULT_SETTINGS.maxCountId);
     setBackgroundId(DEFAULT_SETTINGS.backgroundId);
     setBlinkSpeedId(DEFAULT_SETTINGS.blinkSpeedId);
+    setTrailOn(DEFAULT_SETTINGS.trailOn);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -118,6 +182,7 @@ export default function App() {
             maxCount={FIREFLY_MAX_COUNTS[maxCountId].max}
             backgroundId={backgroundId}
             blinkSpeedId={blinkSpeedId}
+            trailOn={trailOn}
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
@@ -193,6 +258,15 @@ export default function App() {
                 aria-label={soundOn ? 'サウンド：オン' : 'サウンド：オフ'}
               >
                 {soundOn ? 'サウンド：オン' : 'サウンド：オフ'}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={toggleTrail}
+                aria-pressed={trailOn}
+                aria-label={trailOn ? 'キセキ：オン' : 'キセキ：オフ'}
+              >
+                {trailOn ? 'キセキ：オン' : 'キセキ：オフ'}
               </Button>
               <Button
                 variant="default"

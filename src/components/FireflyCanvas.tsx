@@ -27,6 +27,8 @@ type FireflyCanvasProps = {
   backgroundId?: BackgroundId;
   /** 点滅速度（既定はフツウ） */
   blinkSpeedId?: FireflyBlinkSpeedId;
+  /** ホタルの軌跡（残像の線）を表示するか（既定は表示） */
+  trailOn?: boolean;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -41,6 +43,7 @@ export function FireflyCanvas({
   maxCount = FIREFLY_MAX_COUNTS[DEFAULT_FIREFLY_MAX_COUNT_ID].max,
   backgroundId = DEFAULT_BACKGROUND_ID,
   blinkSpeedId = DEFAULT_FIREFLY_BLINK_SPEED_ID,
+  trailOn = true,
   soundOn,
   clearSignal,
   onCountChange,
@@ -63,6 +66,12 @@ export function FireflyCanvas({
   useEffect(() => {
     backgroundIdRef.current = backgroundId;
   }, [backgroundId]);
+
+  // 軌跡表示の切替をアニメーションループを止めずに次のフレームへ反映する
+  const trailOnRef = useRef(trailOn);
+  useEffect(() => {
+    trailOnRef.current = trailOn;
+  }, [trailOn]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -125,6 +134,7 @@ export function FireflyCanvas({
           canvas.height / dpr,
           now,
           backgroundIdRef.current,
+          trailOnRef.current,
         );
       }
       raf = requestAnimationFrame(tick);

@@ -14,6 +14,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -25,6 +26,7 @@ describe('loadSettings', () => {
       maxCountId: 'ooi',
       backgroundId: 'yuugata',
       blinkSpeedId: 'hayai',
+      trailOn: false,
     });
     expect(loadSettings()).toEqual({
       soundOn: false,
@@ -33,6 +35,7 @@ describe('loadSettings', () => {
       maxCountId: 'ooi',
       backgroundId: 'yuugata',
       blinkSpeedId: 'hayai',
+      trailOn: false,
     });
   });
 
@@ -45,6 +48,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -57,6 +61,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -72,6 +77,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -87,6 +93,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -99,6 +106,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -111,6 +119,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
   it('スキーマ v2 のデータはサウンドと色を引き継いで大きさは既定（フツウ）になる', () => {
@@ -125,6 +134,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -140,6 +150,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -152,6 +163,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
     localStorage.setItem(SETTINGS_KEY, 'null');
     expect(loadSettings()).toEqual({
@@ -161,6 +173,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -176,6 +189,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -191,6 +205,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
   it('スキーマ v3 のデータは設定を引き継いで上限は既定（フツウ）になる', () => {
@@ -205,6 +220,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -226,6 +242,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
   it('スキーマ v4 のデータは設定を引き継いで背景は既定（ヨル）になる', () => {
@@ -246,6 +263,7 @@ describe('loadSettings', () => {
       maxCountId: 'ooi',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -269,6 +287,7 @@ describe('loadSettings', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 });
@@ -293,6 +312,7 @@ describe('loadSettings（点滅速度）', () => {
       maxCountId: 'ooi',
       backgroundId: 'yuugata',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 
@@ -316,6 +336,7 @@ describe('loadSettings（点滅速度）', () => {
       maxCountId: 'futsuu',
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
+      trailOn: true,
     });
   });
 });
@@ -341,6 +362,7 @@ describe('loadSettings（色オート）', () => {
       maxCountId: 'ooi',
       backgroundId: 'yuugata',
       blinkSpeedId: 'hayai',
+      trailOn: true,
     });
   });
 
@@ -360,6 +382,50 @@ describe('loadSettings（色オート）', () => {
   });
 });
 
+describe('loadSettings（軌跡表示）', () => {
+  it('スキーマ v7 のデータは設定を引き継いで軌跡表示は既定（オン）になる', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 7,
+        soundOn: false,
+        colorId: 'auto',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      soundOn: false,
+      colorId: 'auto',
+      sizeId: 'ookii',
+      maxCountId: 'ooi',
+      backgroundId: 'yuugata',
+      blinkSpeedId: 'hayai',
+      trailOn: true,
+    });
+  });
+
+  it('trailOn が真偽値でない v8 データは既定に戻る', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 8,
+        soundOn: false,
+        colorId: 'ao',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+        trailOn: 'yes',
+      }),
+    );
+    expect(loadSettings().trailOn).toBe(true);
+    expect(loadSettings().soundOn).toBe(true);
+  });
+});
+
 describe('saveSettings', () => {
   it('バージョン付きで保存する', () => {
     saveSettings({
@@ -369,6 +435,7 @@ describe('saveSettings', () => {
       maxCountId: 'sukunai',
       backgroundId: 'yuugata',
       blinkSpeedId: 'yukkuri',
+      trailOn: false,
     });
     const raw = localStorage.getItem(SETTINGS_KEY);
     expect(raw).not.toBeNull();
@@ -380,6 +447,7 @@ describe('saveSettings', () => {
       maxCountId: 'sukunai',
       backgroundId: 'yuugata',
       blinkSpeedId: 'yukkuri',
+      trailOn: false,
     });
   });
 });

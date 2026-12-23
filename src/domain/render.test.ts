@@ -112,6 +112,16 @@ describe('drawFirefly', () => {
     expect(fns.stroke).toHaveBeenCalled();
   });
 
+  it('軌跡表示オフでは線を描かず、光の輪と芯は描く', () => {
+    const { ctx, fns } = createMockCtx();
+    const f = makeFirefly({ bornAt: 1000, lifeMs: 10000 });
+    drawFirefly(ctx, f, 2000, false);
+    expect(fns.moveTo).not.toHaveBeenCalled();
+    expect(fns.stroke).not.toHaveBeenCalled();
+    expect(fns.arc).toHaveBeenCalled();
+    expect(fns.fill).toHaveBeenCalled();
+  });
+
   it('ホタルの色で描く', () => {
     const { ctx, fns, gradient } = createMockCtx();
     const f = makeFirefly({ bornAt: 1000, lifeMs: 10000, colorId: 'ao' });
@@ -136,6 +146,13 @@ describe('drawScene', () => {
     expect(fns.fillRect).toHaveBeenCalledWith(0, 0, 800, 600);
     // ホタル2ヒキ分の円が描かれる（光の輪と芯で最低4回）
     expect(fns.arc.mock.calls.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('軌跡表示オフでは全ホタルの線を描かない', () => {
+    const { ctx, fns } = createMockCtx();
+    drawScene(ctx, [makeFirefly()], 800, 600, 2000, 'yoru', false);
+    expect(fns.stroke).not.toHaveBeenCalled();
+    expect(fns.arc).toHaveBeenCalled();
   });
 
   it('ホタルが0ヒキでも背景だけ描く', () => {
