@@ -51,7 +51,13 @@ export function drawBackground(
 }
 
 // ホタル1ヒキを描く。軌跡の線、光の輪、芯の順に重ねる。色はホタルが持つ色を使う。
-export function drawFirefly(ctx: CanvasRenderingContext2D, f: Firefly, now: number): void {
+// showTrail が false のときは軌跡の線を描かない（光の輪と芯だけ描く）。
+export function drawFirefly(
+  ctx: CanvasRenderingContext2D,
+  f: Firefly,
+  now: number,
+  showTrail = true,
+): void {
   const glow = glowAt(f, now);
   if (glow <= 0) return;
   const color = FIREFLY_COLORS[f.colorId];
@@ -59,7 +65,7 @@ export function drawFirefly(ctx: CanvasRenderingContext2D, f: Firefly, now: numb
   const [coreR, coreG, coreB] = color.core;
 
   // 軌跡（残像）の線。古いほど薄くする。
-  if (f.trail.length > 1) {
+  if (showTrail && f.trail.length > 1) {
     ctx.beginPath();
     ctx.moveTo(f.trail[0].x, f.trail[0].y);
     for (let i = 1; i < f.trail.length; i++) {
@@ -95,9 +101,10 @@ export function drawScene(
   height: number,
   now: number,
   backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
+  showTrail = true,
 ): void {
   drawBackground(ctx, width, height, backgroundId);
   for (const f of fireflies) {
-    drawFirefly(ctx, f, now);
+    drawFirefly(ctx, f, now, showTrail);
   }
 }

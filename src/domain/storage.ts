@@ -6,7 +6,7 @@ import { DEFAULT_FIREFLY_SIZE_ID, isFireflySizeId } from './sizes';
 import type { FireflySettings } from './types';
 
 export const SETTINGS_KEY = 'firefly-lights-settings';
-export const SETTINGS_SCHEMA_VERSION = 7;
+export const SETTINGS_SCHEMA_VERSION = 8;
 
 export const DEFAULT_SETTINGS: FireflySettings = {
   soundOn: true,
@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: FireflySettings = {
   maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
   backgroundId: DEFAULT_BACKGROUND_ID,
   blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
+  trailOn: true,
 };
 
 // 設定を読み込む。壊れている・形式が違うデータは既定に戻す。
@@ -24,13 +25,14 @@ export const DEFAULT_SETTINGS: FireflySettings = {
 // スキーマ v4（サウンドと色と大きさと上限）は全て引き継ぎ、背景は既定（ヨル）にする。
 // スキーマ v5（サウンドと色と大きさと上限と背景）は全て引き継ぎ、点滅速度は既定（フツウ）にする。
 // スキーマ v6（全設定。色は4色のみ）は全て引き継ぐ。v7 で色に「オート」が加わった。
+// スキーマ v7（軌跡表示なし）は全て引き継ぎ、軌跡表示は既定（オン）にする。v8 で軌跡表示が加わった。
 export function loadSettings(): FireflySettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw === null) return { ...DEFAULT_SETTINGS };
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== 'object' || parsed === null) return { ...DEFAULT_SETTINGS };
-    const { version, soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId } =
+    const { version, soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId, trailOn } =
       parsed as {
         version?: unknown;
         soundOn?: unknown;
@@ -39,6 +41,7 @@ export function loadSettings(): FireflySettings {
         maxCountId?: unknown;
         backgroundId?: unknown;
         blinkSpeedId?: unknown;
+        trailOn?: unknown;
       };
     if (typeof soundOn !== 'boolean') return { ...DEFAULT_SETTINGS };
     if (version === 1) {
@@ -49,11 +52,12 @@ export function loadSettings(): FireflySettings {
         maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
         backgroundId: DEFAULT_BACKGROUND_ID,
         blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
+        trailOn: true,
       };
     }
     // v7 から色に「オート」が加わった。v6 以前は4色のみ有効
     if (!isFireflyColorModeId(colorId)) return { ...DEFAULT_SETTINGS };
-    if (version !== SETTINGS_SCHEMA_VERSION && colorId === 'auto') {
+    if (typeof version === 'number' && version < 7 && colorId === 'auto') {
       return { ...DEFAULT_SETTINGS };
     }
     if (version === 2) {
@@ -64,6 +68,7 @@ export function loadSettings(): FireflySettings {
         maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
         backgroundId: DEFAULT_BACKGROUND_ID,
         blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
+        trailOn: true,
       };
     }
     if (!isFireflySizeId(sizeId)) return { ...DEFAULT_SETTINGS };
@@ -75,6 +80,7 @@ export function loadSettings(): FireflySettings {
         maxCountId: DEFAULT_FIREFLY_MAX_COUNT_ID,
         backgroundId: DEFAULT_BACKGROUND_ID,
         blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
+        trailOn: true,
       };
     }
     if (!isFireflyMaxCountId(maxCountId)) return { ...DEFAULT_SETTINGS };
@@ -86,6 +92,7 @@ export function loadSettings(): FireflySettings {
         maxCountId,
         backgroundId: DEFAULT_BACKGROUND_ID,
         blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
+        trailOn: true,
       };
     }
     if (!isBackgroundId(backgroundId)) return { ...DEFAULT_SETTINGS };
@@ -97,13 +104,17 @@ export function loadSettings(): FireflySettings {
         maxCountId,
         backgroundId,
         blinkSpeedId: DEFAULT_FIREFLY_BLINK_SPEED_ID,
+        trailOn: true,
       };
     }
     if (!isFireflyBlinkSpeedId(blinkSpeedId)) return { ...DEFAULT_SETTINGS };
-    if (version !== 6 && version !== SETTINGS_SCHEMA_VERSION) {
+    if (version === 6 || version === 7) {
+      return { soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId, trailOn: true };
+    }
+    if (version !== SETTINGS_SCHEMA_VERSION || typeof trailOn !== 'boolean') {
       return { ...DEFAULT_SETTINGS };
     }
-    return { soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId };
+    return { soundOn, colorId, sizeId, maxCountId, backgroundId, blinkSpeedId, trailOn };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
@@ -122,6 +133,7 @@ export function saveSettings(settings: FireflySettings): void {
         maxCountId: settings.maxCountId,
         backgroundId: settings.backgroundId,
         blinkSpeedId: settings.blinkSpeedId,
+        trailOn: settings.trailOn,
       }),
     );
   } catch {
