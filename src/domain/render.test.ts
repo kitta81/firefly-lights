@@ -76,6 +76,20 @@ describe('drawBackground', () => {
   });
 });
 
+describe('drawBackground（月）', () => {
+  it('既定では月を描く（円が描かれる）', () => {
+    const { ctx, fns } = createMockCtx();
+    drawBackground(ctx, 800, 600);
+    expect(fns.arc).toHaveBeenCalled();
+  });
+
+  it('月オフでは月を描かない', () => {
+    const { ctx, fns } = createMockCtx();
+    drawBackground(ctx, 800, 600, 'yoru', false);
+    expect(fns.arc).not.toHaveBeenCalled();
+  });
+});
+
 describe('drawFirefly', () => {
   it('光っているホタルは光の輪と芯を描く', () => {
     const { ctx, fns } = createMockCtx();
@@ -157,9 +171,9 @@ describe('drawScene', () => {
 
   it('ホタルが0ヒキでも背景だけ描く', () => {
     const { ctx, fns } = createMockCtx();
-    drawScene(ctx, [], 800, 600, 2000);
+    drawScene(ctx, [], 800, 600, 2000, 'yoru', true, false);
     expect(fns.fillRect).toHaveBeenCalledWith(0, 0, 800, 600);
-    // createRadialGradient はヴィネットの1回だけで、ホタルの円は描かれない
+    // createRadialGradient はヴィネットの1回だけで、ホタルと月の円は描かれない
     expect(fns.createRadialGradient).toHaveBeenCalledTimes(1);
     expect(fns.arc).not.toHaveBeenCalled();
   });
