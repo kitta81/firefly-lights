@@ -11,6 +11,7 @@ export function drawBackground(
   width: number,
   height: number,
   backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
+  showMoon = true,
 ): void {
   const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -19,6 +20,24 @@ export function drawBackground(
   sky.addColorStop(1, background.sky[2]);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
+
+  // 月（右上の空に、光の輪と円盤を描く）。位置と大きさは画面に合わせる。
+  if (showMoon) {
+    const moonX = width * 0.82;
+    const moonY = height * 0.16;
+    const moonRadius = Math.max(Math.min(width, height) * 0.05, 12);
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonRadius * 3);
+    moonGlow.addColorStop(0, 'rgba(245, 240, 216, 0.35)');
+    moonGlow.addColorStop(1, 'rgba(245, 240, 216, 0)');
+    ctx.fillStyle = moonGlow;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonRadius * 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5f0d8';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // 木々のシルエット（下部の三角形）。位置と大きさは決め打ちで、画面幅に合わせる。
   ctx.fillStyle = background.tree;
@@ -102,8 +121,9 @@ export function drawScene(
   now: number,
   backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
   showTrail = true,
+  showMoon = true,
 ): void {
-  drawBackground(ctx, width, height, backgroundId);
+  drawBackground(ctx, width, height, backgroundId, showMoon);
   for (const f of fireflies) {
     drawFirefly(ctx, f, now, showTrail);
   }

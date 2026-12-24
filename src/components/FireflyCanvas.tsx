@@ -29,6 +29,8 @@ type FireflyCanvasProps = {
   blinkSpeedId?: FireflyBlinkSpeedId;
   /** ホタルの軌跡（残像の線）を表示するか（既定は表示） */
   trailOn?: boolean;
+  /** 背景に月を表示するか（既定は表示） */
+  moonOn?: boolean;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -44,6 +46,7 @@ export function FireflyCanvas({
   backgroundId = DEFAULT_BACKGROUND_ID,
   blinkSpeedId = DEFAULT_FIREFLY_BLINK_SPEED_ID,
   trailOn = true,
+  moonOn = true,
   soundOn,
   clearSignal,
   onCountChange,
@@ -72,6 +75,12 @@ export function FireflyCanvas({
   useEffect(() => {
     trailOnRef.current = trailOn;
   }, [trailOn]);
+
+  // 月の表示切替をアニメーションループを止めずに次のフレームへ反映する
+  const moonOnRef = useRef(moonOn);
+  useEffect(() => {
+    moonOnRef.current = moonOn;
+  }, [moonOn]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -135,6 +144,7 @@ export function FireflyCanvas({
           now,
           backgroundIdRef.current,
           trailOnRef.current,
+          moonOnRef.current,
         );
       }
       raf = requestAnimationFrame(tick);
