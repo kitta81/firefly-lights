@@ -16,6 +16,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -29,6 +30,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'hayai',
       trailOn: false,
       moonOn: false,
+      starCountId: 'ooi',
     });
     expect(loadSettings()).toEqual({
       soundOn: false,
@@ -39,6 +41,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'hayai',
       trailOn: false,
       moonOn: false,
+      starCountId: 'ooi',
     });
   });
 
@@ -53,6 +56,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -67,6 +71,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -84,6 +89,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -101,6 +107,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -115,6 +122,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -129,6 +137,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
   it('スキーマ v2 のデータはサウンドと色を引き継いで大きさは既定（フツウ）になる', () => {
@@ -145,6 +154,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -162,6 +172,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -176,6 +187,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
     localStorage.setItem(SETTINGS_KEY, 'null');
     expect(loadSettings()).toEqual({
@@ -187,6 +199,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -204,6 +217,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -221,6 +235,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
   it('スキーマ v3 のデータは設定を引き継いで上限は既定（フツウ）になる', () => {
@@ -237,6 +252,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -260,6 +276,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
   it('スキーマ v4 のデータは設定を引き継いで背景は既定（ヨル）になる', () => {
@@ -282,6 +299,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -307,6 +325,7 @@ describe('loadSettings', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 });
@@ -333,6 +352,7 @@ describe('loadSettings（点滅速度）', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -358,6 +378,7 @@ describe('loadSettings（点滅速度）', () => {
       blinkSpeedId: 'futsuu',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 });
@@ -385,6 +406,7 @@ describe('loadSettings（色オート）', () => {
       blinkSpeedId: 'hayai',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -427,6 +449,7 @@ describe('loadSettings（軌跡表示）', () => {
       blinkSpeedId: 'hayai',
       trailOn: true,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -473,6 +496,7 @@ describe('loadSettings（月の表示）', () => {
       blinkSpeedId: 'hayai',
       trailOn: false,
       moonOn: true,
+      starCountId: 'futsuu',
     });
   });
 
@@ -496,6 +520,56 @@ describe('loadSettings（月の表示）', () => {
   });
 });
 
+describe('loadSettings（星の数）', () => {
+  it('スキーマ v9 のデータは設定を引き継いで星の数は既定（フツウ）になる', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 9,
+        soundOn: false,
+        colorId: 'auto',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+        trailOn: false,
+        moonOn: false,
+      }),
+    );
+    expect(loadSettings()).toEqual({
+      soundOn: false,
+      colorId: 'auto',
+      sizeId: 'ookii',
+      maxCountId: 'ooi',
+      backgroundId: 'yuugata',
+      blinkSpeedId: 'hayai',
+      trailOn: false,
+      moonOn: false,
+      starCountId: 'futsuu',
+    });
+  });
+
+  it('starCountId が不正な v10 データは既定に戻る', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 10,
+        soundOn: false,
+        colorId: 'ao',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+        trailOn: false,
+        moonOn: false,
+        starCountId: 'mugen',
+      }),
+    );
+    expect(loadSettings().starCountId).toBe('futsuu');
+    expect(loadSettings().soundOn).toBe(true);
+  });
+});
+
 describe('saveSettings', () => {
   it('バージョン付きで保存する', () => {
     saveSettings({
@@ -507,6 +581,7 @@ describe('saveSettings', () => {
       blinkSpeedId: 'yukkuri',
       trailOn: false,
       moonOn: false,
+      starCountId: 'nashi',
     });
     const raw = localStorage.getItem(SETTINGS_KEY);
     expect(raw).not.toBeNull();
@@ -520,6 +595,7 @@ describe('saveSettings', () => {
       blinkSpeedId: 'yukkuri',
       trailOn: false,
       moonOn: false,
+      starCountId: 'nashi',
     });
   });
 });
