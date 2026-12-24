@@ -12,6 +12,7 @@ export function drawBackground(
   height: number,
   backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
   showMoon = true,
+  starCount = 80,
 ): void {
   const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -20,6 +21,18 @@ export function drawBackground(
   sky.addColorStop(1, background.sky[2]);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
+
+  // 星（位置と大きさと明るさは決め打ちで、描くたびに同じにする）
+  for (let i = 0; i < starCount; i++) {
+    const x = (((i * 137.508) % 100) / 100) * width;
+    const y = (((i * 89.37 + 13) % 70) / 100) * height;
+    const radius = 0.6 + ((i * 7) % 10) / 10;
+    const alpha = 0.35 + ((i * 11) % 10) / 16;
+    ctx.fillStyle = `rgba(255, 255, 240, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // 月（右上の空に、光の輪と円盤を描く）。位置と大きさは画面に合わせる。
   if (showMoon) {
@@ -122,8 +135,9 @@ export function drawScene(
   backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
   showTrail = true,
   showMoon = true,
+  starCount = 80,
 ): void {
-  drawBackground(ctx, width, height, backgroundId, showMoon);
+  drawBackground(ctx, width, height, backgroundId, showMoon, starCount);
   for (const f of fireflies) {
     drawFirefly(ctx, f, now, showTrail);
   }

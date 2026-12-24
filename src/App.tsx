@@ -28,6 +28,8 @@ import { FIREFLY_SIZES, FIREFLY_SIZE_IDS, isFireflySizeId } from './domain/sizes
 import { FIREFLY_MAX_COUNTS, FIREFLY_MAX_COUNT_IDS, isFireflyMaxCountId } from './domain/counts';
 import type { FireflyMaxCountId } from './domain/counts';
 import type { FireflySizeId } from './domain/sizes';
+import { STAR_COUNTS, STAR_COUNT_IDS, isStarCountId } from './domain/stars';
+import type { StarCountId } from './domain/stars';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './domain/storage';
 import { FireflyCanvas } from './components/FireflyCanvas';
 import { downloadCanvasPng } from './lib/download';
@@ -45,6 +47,7 @@ export default function App() {
   );
   const [trailOn, setTrailOn] = useState(() => loadSettings().trailOn);
   const [moonOn, setMoonOn] = useState(() => loadSettings().moonOn);
+  const [starCountId, setStarCountId] = useState<StarCountId>(() => loadSettings().starCountId);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -61,6 +64,7 @@ export default function App() {
       blinkSpeedId,
       trailOn,
       moonOn,
+      starCountId,
     });
   };
 
@@ -76,6 +80,7 @@ export default function App() {
       blinkSpeedId,
       trailOn,
       moonOn,
+      starCountId,
     });
   };
 
@@ -91,6 +96,7 @@ export default function App() {
       blinkSpeedId,
       trailOn,
       moonOn,
+      starCountId,
     });
   };
 
@@ -106,6 +112,7 @@ export default function App() {
       blinkSpeedId,
       trailOn,
       moonOn,
+      starCountId,
     });
   };
 
@@ -121,6 +128,7 @@ export default function App() {
       blinkSpeedId,
       trailOn,
       moonOn,
+      starCountId,
     });
   };
 
@@ -136,6 +144,7 @@ export default function App() {
       blinkSpeedId: value,
       trailOn,
       moonOn,
+      starCountId,
     });
   };
 
@@ -151,6 +160,7 @@ export default function App() {
       blinkSpeedId,
       trailOn: next,
       moonOn,
+      starCountId,
     });
   };
 
@@ -166,6 +176,23 @@ export default function App() {
       blinkSpeedId,
       trailOn,
       moonOn: next,
+      starCountId,
+    });
+  };
+
+  const handleStarCountChange = (value: string) => {
+    if (!isStarCountId(value)) return;
+    setStarCountId(value);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+      moonOn,
+      starCountId: value,
     });
   };
 
@@ -184,6 +211,7 @@ export default function App() {
     setBlinkSpeedId(DEFAULT_SETTINGS.blinkSpeedId);
     setTrailOn(DEFAULT_SETTINGS.trailOn);
     setMoonOn(DEFAULT_SETTINGS.moonOn);
+    setStarCountId(DEFAULT_SETTINGS.starCountId);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -208,6 +236,7 @@ export default function App() {
             blinkSpeedId={blinkSpeedId}
             trailOn={trailOn}
             moonOn={moonOn}
+            starCount={STAR_COUNTS[starCountId].count}
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
@@ -272,6 +301,16 @@ export default function App() {
                 aria-label="ホタルの テンメツ"
                 data={FIREFLY_BLINK_SPEED_IDS.map((id) => ({
                   label: FIREFLY_BLINK_SPEEDS[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                value={starCountId}
+                onChange={handleStarCountChange}
+                aria-label="ホシの カズ"
+                data={STAR_COUNT_IDS.map((id) => ({
+                  label: STAR_COUNTS[id].label,
                   value: id,
                 }))}
               />

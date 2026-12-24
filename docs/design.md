@@ -6,7 +6,7 @@
 
 - シングルページアプリケーション（SPA）。ビルド成果物は静的ファイルのみで、GitHub Pages（`/firefly-lights/`）から配信される。バックエンドはない
 - 技術構成: React 19 + Vite 6 + TypeScript（strict）。UI ライブラリは Mantine v9 で、独自 CSS は持たない方針。描画は Canvas 2D で行う（WebGL は使わない）
-- 保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示）のみで、localStorage に置く。外部サービスとの通信は行わない
+- 保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数）のみで、localStorage に置く。外部サービスとの通信は行わない
 
 ## 2. 主要モジュールと責務
 
@@ -18,13 +18,14 @@
 | `src/domain/counts.ts`             | `FIREFLY_MAX_COUNTS` / `FIREFLY_MAX_COUNT_IDS` / `isFireflyMaxCountId`                                            | ホタルの数の上限のプリセット（3段階、60/150/300ヒキ）と ID の検証                                                                                                      |
 | `src/domain/blinkSpeeds.ts`        | `FIREFLY_BLINK_SPEEDS` / `FIREFLY_BLINK_SPEED_IDS` / `isFireflyBlinkSpeedId`                                      | ホタルの点滅速度のプリセット（3段階、明滅速度への倍率）と ID の検証                                                                                                    |
 | `src/domain/backgrounds.ts`        | `BACKGROUNDS` / `BACKGROUND_IDS` / `isBackgroundId`                                                               | 背景の明るさのプリセット（ヨル／ユウガタ、空・木々・ヴィネット・外側背景色）と ID の検証                                                                               |
+| `src/domain/stars.ts`              | `STAR_COUNTS` / `STAR_COUNT_IDS` / `isStarCountId`                                                                                       | 背景の星の数のプリセット（4段階、0/30/80/160個）と ID の検証                                                                                                          |
 | `src/domain/logic.ts`              | `noteFrequencyForX` / `spawnCountForDistance` / `spawnFirefliesAlongTrail` / `stepFirefly` / `isAlive` / `glowAt` | 音階の決定、軌跡からの生成、移動、寿命判定、明るさの計算。すべて純粋関数で、乱数は引数で渡す                                                                           |
-| `src/domain/render.ts`             | `drawBackground` / `drawFirefly` / `drawScene`                                                                    | 背景（ヨル／ユウガタの森と月）とホタルの描画。Canvas の描画命令だけを担う                                                                                                  |
+| `src/domain/render.ts`             | `drawBackground` / `drawFirefly` / `drawScene`                                                                    | 背景（ヨル／ユウガタの森と月と星）とホタルの描画。Canvas の描画命令だけを担う                                                                                                  |
 | `src/domain/storage.ts`            | `loadSettings` / `saveSettings` / `DEFAULT_SETTINGS`                                                              | 設定の localStorage との読み書き、スキーマの検証                                                                                                                       |
 | `src/lib/audio.ts`                 | `createTonePlayer`                                                                                                | Web Audio でのトーン再生。AudioContext の遅延生成とミュートを担う                                                                                                      |
 | `src/lib/download.ts`              | `downloadCanvasPng` / `canvasPngFilename`                                                                         | キャンバスの PNG 化と日時入りファイル名でのダウンロード。失敗しても例外を外へ出さない                                                                                  |
 | `src/components/FireflyCanvas.tsx` | `FireflyCanvas`                                                                                                   | 全画面キャンバス。ポインター操作からの生成、requestAnimationFrame による移動と描画のループ、クリア信号の受け取り、画像保存用の canvas ref の公開                       |
-| `src/App.tsx`                      | `App` コンポーネント                                                                                              | 組み立て専用。サウンド設定・ホタルの色と大きさと数の上限と背景と点滅速度と軌跡表示と月の表示・ホタル数・クリア信号の状態と、タイトル・ボタン（画像保存・設定リセット含む）の UI だけを持つ |
+| `src/App.tsx`                      | `App` コンポーネント                                                                                              | 組み立て専用。サウンド設定・ホタルの色と大きさと数の上限と背景と点滅速度と軌跡表示と月の表示と星の数・ホタル数・クリア信号の状態と、タイトル・ボタン（画像保存・設定リセット含む）の UI だけを持つ |
 
 - `src/main.tsx`: エントリポイント。Mantine のスタイルを読み込み、`App` を `React.StrictMode` で描画する
 - テスト: `src/App.test.tsx`（画面を通した統合テスト）と、対象モジュールの隣に同居させた単体テスト（`src/domain/*.test.ts`、`src/lib/*.test.ts`、`src/components/*.test.tsx`）
@@ -35,8 +36,8 @@
 ## 3. 状態管理と描画
 
 - ホタルの一覧は React の state ではなく `useRef` で持つ。毎フレーム変わるデータを state に入れると再レンダリングが走り続けるため
-- React の state に置くのは、サウンドのオン・オフ、ホタルの色と大きさと数の上限と背景と点滅速度と軌跡表示と月の表示、ホタルの数（表示用）、クリア信号だけとする
-- ホタルの色は `colorId`、大きさは `sizeId`、数の上限は `maxCountId`、背景は `backgroundId`、点滅速度は `blinkSpeedId` として設定に持ち、`FireflyCanvas` へ props で渡す（上限は数値 `maxCount` に変換して渡す）。背景と軌跡表示と月の表示の切替は `useRef` 経由でアニメーションループを止めずに次のフレームへ反映し、外側背景色も `BACKGROUNDS[backgroundId].pageBackground` に追従させる。色や大きさや点滅速度を変えても、すでに画面にいるホタルの色・大きさ・明滅の速さは変わらない。上限を超えた分は `limitFireflies` で古い順に落とし、上限を下げたときも同じ処理で超過分を消す
+- React の state に置くのは、サウンドのオン・オフ、ホタルの色と大きさと数の上限と背景と点滅速度と軌跡表示と月の表示と星の数、ホタルの数（表示用）、クリア信号だけとする
+- ホタルの色は `colorId`、大きさは `sizeId`、数の上限は `maxCountId`、背景は `backgroundId`、点滅速度は `blinkSpeedId` として設定に持ち、`FireflyCanvas` へ props で渡す（上限は数値 `maxCount` に変換して渡す）。背景と軌跡表示と月の表示と星の数の切替は `useRef` 経由でアニメーションループを止めずに次のフレームへ反映し、外側背景色も `BACKGROUNDS[backgroundId].pageBackground` に追従させる。色や大きさや点滅速度を変えても、すでに画面にいるホタルの色・大きさ・明滅の速さは変わらない。上限を超えた分は `limitFireflies` で古い順に落とし、上限を下げたときも同じ処理で超過分を消す
 - アニメーションは `requestAnimationFrame` のループで回す。1フレームで、ホタルを進めて寿命切れを除き、背景とホタルを描き直す。フレーム間隔は最大 100ms に丸める（タブ復帰時の大きな飛びを防ぐ）
 - キャンバスのサイズは CSS ピクセルで扱い、`devicePixelRatio`（上限 2）で `setTransform` して描く。リサイズ時にサイズを更新する
 - ポインター操作は `pointerdown` / `pointermove` / `pointerup` / `pointerleave` / `pointercancel` で扱う。タッチでのスクロールを防ぐため `touch-action: none` を指定する
@@ -45,8 +46,8 @@
 
 ### スキーマ移行の方式
 
-- 保存データにはバージョン番号を持たせ、現行は v9（`SETTINGS_SCHEMA_VERSION = 9`）。保存するのはサウンド設定とホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示
-- v1（サウンド設定のみ）のデータはサウンドを引き継いで色・大きさ・上限・背景を既定にし、v2（サウンドと色）のデータは両方を引き継いで大きさと上限と背景を既定（フツウ・150・ヨル）にし、v3（サウンドと色と大きさ）のデータは全て引き継いで上限と背景を既定（150・ヨル）にし、v4（サウンドと色と大きさと上限）のデータは全て引き継いで背景を既定（ヨル）にし、v5（サウンドと色と大きさと上限と背景）のデータは全て引き継いで点滅速度を既定（フツウ）にし、v6（全設定。色は4色のみ）のデータは全て引き継ぐ移行を行う（v7 で色に「オート」が加わった）。v7（軌跡表示なし）のデータは全て引き継いで軌跡表示を既定（オン）にし、v8 で `trailOn` が加わった。v8（月の表示なし）のデータは全て引き継いで月の表示を既定（オン）にし、v9 で `moonOn` が加わった。バージョンが違う・壊れているデータは既定に戻す
+- 保存データにはバージョン番号を持たせ、現行は v10（`SETTINGS_SCHEMA_VERSION = 10`）。保存するのはサウンド設定とホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数
+- v1（サウンド設定のみ）のデータはサウンドを引き継いで色・大きさ・上限・背景を既定にし、v2（サウンドと色）のデータは両方を引き継いで大きさと上限と背景を既定（フツウ・150・ヨル）にし、v3（サウンドと色と大きさ）のデータは全て引き継いで上限と背景を既定（150・ヨル）にし、v4（サウンドと色と大きさと上限）のデータは全て引き継いで背景を既定（ヨル）にし、v5（サウンドと色と大きさと上限と背景）のデータは全て引き継いで点滅速度を既定（フツウ）にし、v6（全設定。色は4色のみ）のデータは全て引き継ぐ移行を行う（v7 で色に「オート」が加わった）。v7（軌跡表示なし）のデータは全て引き継いで軌跡表示を既定（オン）にし、v8 で `trailOn` が加わった。v8（月の表示なし）のデータは全て引き継いで月の表示を既定（オン）にし、v9 で `moonOn` が加わった。v9（星の数なし）のデータは全て引き継いで星の数を既定（フツウ）にし、v10 で `starCountId` が加わった。バージョンが違う・壊れているデータは既定に戻す
 - 形式を変えるときの作法（バージョン引き上げ・移行テスト）は [AGENTS.md](../AGENTS.md) の「スキーマ変更の作法」に従う
 
 ## 4. テスト構成

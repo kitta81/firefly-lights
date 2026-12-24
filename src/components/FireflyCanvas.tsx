@@ -31,6 +31,8 @@ type FireflyCanvasProps = {
   trailOn?: boolean;
   /** 背景に月を表示するか（既定は表示） */
   moonOn?: boolean;
+  /** 背景の星の個数（既定はフツウの80個） */
+  starCount?: number;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -47,6 +49,7 @@ export function FireflyCanvas({
   blinkSpeedId = DEFAULT_FIREFLY_BLINK_SPEED_ID,
   trailOn = true,
   moonOn = true,
+  starCount = 80,
   soundOn,
   clearSignal,
   onCountChange,
@@ -81,6 +84,12 @@ export function FireflyCanvas({
   useEffect(() => {
     moonOnRef.current = moonOn;
   }, [moonOn]);
+
+  // 星の数の切替をアニメーションループを止めずに次のフレームへ反映する
+  const starCountRef = useRef(starCount);
+  useEffect(() => {
+    starCountRef.current = starCount;
+  }, [starCount]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -145,6 +154,7 @@ export function FireflyCanvas({
           backgroundIdRef.current,
           trailOnRef.current,
           moonOnRef.current,
+          starCountRef.current,
         );
       }
       raf = requestAnimationFrame(tick);
