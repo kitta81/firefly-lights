@@ -28,7 +28,7 @@ export function drawBackground(
     const y = (((i * 89.37 + 13) % 70) / 100) * height;
     const radius = 0.6 + ((i * 7) % 10) / 10;
     const alpha = 0.35 + ((i * 11) % 10) / 16;
-    ctx.fillStyle = `rgba(255, 255, 240, ${alpha.toFixed(3)})`;
+    ctx.fillStyle = `rgba(255, 255, 240, ${alpha})`;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
