@@ -85,8 +85,30 @@ describe('drawBackground（月）', () => {
 
   it('月オフでは月を描かない', () => {
     const { ctx, fns } = createMockCtx();
-    drawBackground(ctx, 800, 600, 'yoru', false);
+    drawBackground(ctx, 800, 600, 'yoru', false, 0);
     expect(fns.arc).not.toHaveBeenCalled();
+  });
+});
+
+describe('drawBackground（星）', () => {
+  it('星の数だけ星を描く', () => {
+    const { ctx, fns } = createMockCtx();
+    drawBackground(ctx, 800, 600, 'yoru', false, 30);
+    expect(fns.arc).toHaveBeenCalledTimes(30);
+  });
+
+  it('星が0個なら星を描かない', () => {
+    const { ctx, fns } = createMockCtx();
+    drawBackground(ctx, 800, 600, 'yoru', false, 0);
+    expect(fns.arc).not.toHaveBeenCalled();
+  });
+
+  it('星の位置は描くたびに同じになる', () => {
+    const first = createMockCtx();
+    drawBackground(first.ctx, 800, 600, 'yoru', false, 30);
+    const second = createMockCtx();
+    drawBackground(second.ctx, 800, 600, 'yoru', false, 30);
+    expect(second.fns.arc.mock.calls).toEqual(first.fns.arc.mock.calls);
   });
 });
 
@@ -171,7 +193,7 @@ describe('drawScene', () => {
 
   it('ホタルが0ヒキでも背景だけ描く', () => {
     const { ctx, fns } = createMockCtx();
-    drawScene(ctx, [], 800, 600, 2000, 'yoru', true, false);
+    drawScene(ctx, [], 800, 600, 2000, 'yoru', true, false, 0);
     expect(fns.fillRect).toHaveBeenCalledWith(0, 0, 800, 600);
     // createRadialGradient はヴィネットの1回だけで、ホタルと月の円は描かれない
     expect(fns.createRadialGradient).toHaveBeenCalledTimes(1);
