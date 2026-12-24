@@ -44,6 +44,7 @@ export default function App() {
     () => loadSettings().blinkSpeedId,
   );
   const [trailOn, setTrailOn] = useState(() => loadSettings().trailOn);
+  const [moonOn, setMoonOn] = useState(() => loadSettings().moonOn);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -59,6 +60,7 @@ export default function App() {
       backgroundId,
       blinkSpeedId,
       trailOn,
+      moonOn,
     });
   };
 
@@ -73,6 +75,7 @@ export default function App() {
       backgroundId,
       blinkSpeedId,
       trailOn,
+      moonOn,
     });
   };
 
@@ -87,6 +90,7 @@ export default function App() {
       backgroundId,
       blinkSpeedId,
       trailOn,
+      moonOn,
     });
   };
 
@@ -101,6 +105,7 @@ export default function App() {
       backgroundId,
       blinkSpeedId,
       trailOn,
+      moonOn,
     });
   };
 
@@ -115,6 +120,7 @@ export default function App() {
       backgroundId: value,
       blinkSpeedId,
       trailOn,
+      moonOn,
     });
   };
 
@@ -129,6 +135,7 @@ export default function App() {
       backgroundId,
       blinkSpeedId: value,
       trailOn,
+      moonOn,
     });
   };
 
@@ -143,6 +150,22 @@ export default function App() {
       backgroundId,
       blinkSpeedId,
       trailOn: next,
+      moonOn,
+    });
+  };
+
+  const toggleMoon = () => {
+    const next = !moonOn;
+    setMoonOn(next);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+      moonOn: next,
     });
   };
 
@@ -160,6 +183,7 @@ export default function App() {
     setBackgroundId(DEFAULT_SETTINGS.backgroundId);
     setBlinkSpeedId(DEFAULT_SETTINGS.blinkSpeedId);
     setTrailOn(DEFAULT_SETTINGS.trailOn);
+    setMoonOn(DEFAULT_SETTINGS.moonOn);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -183,6 +207,7 @@ export default function App() {
             backgroundId={backgroundId}
             blinkSpeedId={blinkSpeedId}
             trailOn={trailOn}
+            moonOn={moonOn}
             soundOn={soundOn}
             clearSignal={clearSignal}
             onCountChange={setCount}
@@ -267,6 +292,15 @@ export default function App() {
                 aria-label={trailOn ? 'キセキ：オン' : 'キセキ：オフ'}
               >
                 {trailOn ? 'キセキ：オン' : 'キセキ：オフ'}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={toggleMoon}
+                aria-pressed={moonOn}
+                aria-label={moonOn ? 'ツキ：オン' : 'ツキ：オフ'}
+              >
+                {moonOn ? 'ツキ：オン' : 'ツキ：オフ'}
               </Button>
               <Button
                 variant="default"

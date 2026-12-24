@@ -104,7 +104,7 @@ describe('App', () => {
     await user.click(screen.getByRole('radio', { name: 'オート' }));
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).colorId).toBe('auto');
-    expect(JSON.parse(raw as string).version).toBe(8);
+    expect(JSON.parse(raw as string).version).toBe(9);
     unmount();
     render(<App />);
     expect(screen.getByRole('radio', { name: 'オート' })).toBeChecked();
@@ -177,7 +177,7 @@ describe('App', () => {
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw as string).backgroundId).toBe('yuugata');
-    expect(JSON.parse(raw as string).version).toBe(8);
+    expect(JSON.parse(raw as string).version).toBe(9);
     unmount();
     render(<App />);
     expect(screen.getByRole('radio', { name: 'ユウガタ' })).toBeChecked();
@@ -215,10 +215,28 @@ describe('App', () => {
     );
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).trailOn).toBe(false);
-    expect(JSON.parse(raw as string).version).toBe(8);
+    expect(JSON.parse(raw as string).version).toBe(9);
     unmount();
     render(<App />);
     expect(screen.getByRole('button', { name: 'キセキ：オフ' })).toBeInTheDocument();
+  });
+
+  it('月の表示を切り替えられ、既定はオンで、保存されて再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    const toggle = screen.getByRole('button', { name: 'ツキ：オン' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'ツキ：オフ' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(JSON.parse(raw as string).moonOn).toBe(false);
+    expect(JSON.parse(raw as string).version).toBe(9);
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'ツキ：オフ' })).toBeInTheDocument();
   });
 
   it('なぞるとホタルの数が増え、クリアで 0 に戻る', () => {
@@ -290,7 +308,7 @@ describe('App', () => {
     expect(screen.getByRole('radio', { name: '150' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'ヨル' })).toBeChecked();
     expect(JSON.parse(localStorage.getItem('firefly-lights-settings') as string)).toEqual({
-      version: 8,
+      version: 9,
       soundOn: true,
       colorId: 'midori',
       sizeId: 'futsuu',
@@ -298,6 +316,7 @@ describe('App', () => {
       backgroundId: 'yoru',
       blinkSpeedId: 'futsuu',
       trailOn: true,
+      moonOn: true,
     });
     unmount();
     render(<App />);
