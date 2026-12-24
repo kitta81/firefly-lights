@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.9.0...firefly-lights-v0.10.0) (2026-12-24)
+
+
+### 新機能
+
+* 月の表示切り替えを追加する ([#45](https://github.com/kitta81/firefly-lights/issues/45)) ([6792882](https://github.com/kitta81/firefly-lights/commit/6792882eac723a5576ace351db7479679dc9e056))
+* 背景の星の数設定を追加する ([#48](https://github.com/kitta81/firefly-lights/issues/48)) ([e87d4cb](https://github.com/kitta81/firefly-lights/commit/e87d4cb1bf4d86054d76338dd0caa0708aaf96ff))
+
 ## [0.9.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.8.0...firefly-lights-v0.9.0) (2026-12-23)
 
 
