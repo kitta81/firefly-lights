@@ -74,7 +74,15 @@ describe('spawnFirefliesAlongTrail', () => {
       { x: 0, y: 0, t: 1000 },
       { x: 400, y: 0, t: 1000 },
     ];
-    const { spawned } = spawnFirefliesAlongTrail(trail, 1000, 1, fixedRand, 'auto', 'futsuu', 'futsuu');
+    const { spawned } = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      fixedRand,
+      'auto',
+      'futsuu',
+      'futsuu',
+    );
     expect(spawned.length).toBeGreaterThanOrEqual(4);
     expect(spawned.slice(0, 4).map((f) => f.colorId)).toEqual(['kiiro', 'ao', 'pink', 'midori']);
   });
@@ -165,11 +173,38 @@ describe('spawnFirefliesAlongTrail', () => {
 
   it('点滅ランダムをオフにすると明滅の速さが一律になる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
-    const uniform = spawnFirefliesAlongTrail(trail, 1000, 1, () => 0, 'midori', 'futsuu', 'futsuu', false).spawned[0];
+    const uniform = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      () => 0,
+      'midori',
+      'futsuu',
+      'futsuu',
+      false,
+    ).spawned[0];
     expect(uniform.blinkSpeed).toBeCloseTo(3.5);
-    const uniformFast = spawnFirefliesAlongTrail(trail, 1000, 1, () => 0, 'midori', 'futsuu', 'hayai', false).spawned[0];
+    const uniformFast = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      () => 0,
+      'midori',
+      'futsuu',
+      'hayai',
+      false,
+    ).spawned[0];
     expect(uniformFast.blinkSpeed).toBeCloseTo(3.5 * 1.8);
-    const random = spawnFirefliesAlongTrail(trail, 1000, 1, () => 0, 'midori', 'futsuu', 'futsuu', true).spawned[0];
+    const random = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      () => 0,
+      'midori',
+      'futsuu',
+      'futsuu',
+      true,
+    ).spawned[0];
     expect(random.blinkSpeed).toBeCloseTo(2);
   });
 

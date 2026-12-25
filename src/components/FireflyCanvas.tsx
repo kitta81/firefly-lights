@@ -27,6 +27,8 @@ type FireflyCanvasProps = {
   backgroundId?: BackgroundId;
   /** 点滅速度（既定はフツウ） */
   blinkSpeedId?: FireflyBlinkSpeedId;
+  /** 点滅間隔にランダムなばらつきを付けるか（既定は付ける） */
+  blinkRandomOn?: boolean;
   /** ホタルの軌跡（残像の線）を表示するか（既定は表示） */
   trailOn?: boolean;
   /** 背景に月を表示するか（既定は表示） */
@@ -47,6 +49,7 @@ export function FireflyCanvas({
   maxCount = FIREFLY_MAX_COUNTS[DEFAULT_FIREFLY_MAX_COUNT_ID].max,
   backgroundId = DEFAULT_BACKGROUND_ID,
   blinkSpeedId = DEFAULT_FIREFLY_BLINK_SPEED_ID,
+  blinkRandomOn = true,
   trailOn = true,
   moonOn = true,
   starCount = 80,
@@ -185,6 +188,7 @@ export function FireflyCanvas({
       colorId,
       sizeId,
       blinkSpeedId,
+      blinkRandomOn,
     );
     nextIdRef.current = nextId;
     if (spawned.length === 0) return;

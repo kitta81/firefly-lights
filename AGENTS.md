@@ -31,7 +31,7 @@
 
 - 画面をなぞるとホタルが生まれ、光と音が重なるインタラクティブ作品「光の森」。公開先は GitHub Pages（https://kitta81.github.io/firefly-lights/）
 - UIライブラリは Mantine。独自CSSは持たない方針。描画は Canvas 2D（WebGL は使わない）
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SETTINGS_SCHEMA_VERSION = 10`）
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは設定（サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数と点滅ランダム）のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SETTINGS_SCHEMA_VERSION = 11`）
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please、デプロイは GitHub Actions から gh-pages ブランチへ自動
 

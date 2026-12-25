@@ -46,12 +46,23 @@ export function spawnFirefliesAlongTrail(
   colorId: FireflyColorModeId,
   sizeId: FireflySizeId,
   blinkSpeedId: FireflyBlinkSpeedId,
+  blinkRandomOn = true,
 ): { spawned: Firefly[]; nextId: number } {
   if (trail.length === 0) return { spawned: [], nextId: startId };
   if (trail.length === 1) {
     return {
       spawned: [
-        makeFirefly(startId, trail[0].x, trail[0].y, now, rand, colorId, sizeId, blinkSpeedId),
+        makeFirefly(
+          startId,
+          trail[0].x,
+          trail[0].y,
+          now,
+          rand,
+          colorId,
+          sizeId,
+          blinkSpeedId,
+          blinkRandomOn,
+        ),
       ],
       nextId: startId + 1,
     };
@@ -83,7 +94,7 @@ export function spawnFirefliesAlongTrail(
       }
       acc += segment.length;
     }
-    spawned.push(makeFirefly(id, px, py, now, rand, colorId, sizeId, blinkSpeedId));
+    spawned.push(makeFirefly(id, px, py, now, rand, colorId, sizeId, blinkSpeedId, blinkRandomOn));
     id += 1;
   }
   return { spawned, nextId: id };
@@ -98,6 +109,7 @@ function makeFirefly(
   colorId: FireflyColorModeId,
   sizeId: FireflySizeId,
   blinkSpeedId: FireflyBlinkSpeedId,
+  blinkRandomOn: boolean,
 ): Firefly {
   return {
     id,
@@ -107,7 +119,8 @@ function makeFirefly(
     vy: -(8 + rand() * 12),
     size: (1.5 + rand() * 2) * FIREFLY_SIZES[sizeId].scale,
     phase: rand() * Math.PI * 2,
-    blinkSpeed: (2 + rand() * 3) * FIREFLY_BLINK_SPEEDS[blinkSpeedId].scale,
+    // ランダム時は 2〜5 rad/s、オフ時は中間の 3.5 rad/s で一律。どちらも点滅速度の倍率を掛ける
+    blinkSpeed: (blinkRandomOn ? 2 + rand() * 3 : 3.5) * FIREFLY_BLINK_SPEEDS[blinkSpeedId].scale,
     bornAt: now,
     lifeMs: 6000 + rand() * 6000,
     // オートでは id の順に4色を巡回する（固定色ではその色）

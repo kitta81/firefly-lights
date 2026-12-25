@@ -7,7 +7,7 @@ import { DEFAULT_STAR_COUNT_ID, isStarCountId } from './stars';
 import type { FireflySettings } from './types';
 
 export const SETTINGS_KEY = 'firefly-lights-settings';
-export const SETTINGS_SCHEMA_VERSION = 10;
+export const SETTINGS_SCHEMA_VERSION = 11;
 
 export const DEFAULT_SETTINGS: FireflySettings = {
   soundOn: true,
@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: FireflySettings = {
   trailOn: true,
   moonOn: true,
   starCountId: DEFAULT_STAR_COUNT_ID,
+  blinkRandomOn: true,
 };
 
 // 設定を読み込む。壊れている・形式が違うデータは既定に戻す。
@@ -31,6 +32,7 @@ export const DEFAULT_SETTINGS: FireflySettings = {
 // スキーマ v7（軌跡表示なし）は全て引き継ぎ、軌跡表示は既定（オン）にする。v8 で軌跡表示が加わった。
 // スキーマ v8（月の表示なし）は全て引き継ぎ、月の表示は既定（オン）にする。v9 で月の表示が加わった。
 // スキーマ v9（星の数なし）は全て引き継ぎ、星の数は既定（フツウ）にする。v10 で星の数が加わった。
+// スキーマ v10（点滅ランダムなし）は全て引き継ぎ、点滅ランダムは既定（オン）にする。v11 で点滅ランダムが加わった。
 export function loadSettings(): FireflySettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -48,6 +50,7 @@ export function loadSettings(): FireflySettings {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     } = parsed as {
       version?: unknown;
       soundOn?: unknown;
@@ -59,6 +62,7 @@ export function loadSettings(): FireflySettings {
       trailOn?: unknown;
       moonOn?: unknown;
       starCountId?: unknown;
+      blinkRandomOn?: unknown;
     };
     if (typeof soundOn !== 'boolean') return { ...DEFAULT_SETTINGS };
     if (version === 1) {
@@ -72,6 +76,7 @@ export function loadSettings(): FireflySettings {
         trailOn: true,
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
     // v7 から色に「オート」が加わった。v6 以前は4色のみ有効
@@ -90,6 +95,7 @@ export function loadSettings(): FireflySettings {
         trailOn: true,
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
     if (!isFireflySizeId(sizeId)) return { ...DEFAULT_SETTINGS };
@@ -104,6 +110,7 @@ export function loadSettings(): FireflySettings {
         trailOn: true,
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
     if (!isFireflyMaxCountId(maxCountId)) return { ...DEFAULT_SETTINGS };
@@ -118,6 +125,7 @@ export function loadSettings(): FireflySettings {
         trailOn: true,
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
     if (!isBackgroundId(backgroundId)) return { ...DEFAULT_SETTINGS };
@@ -132,6 +140,7 @@ export function loadSettings(): FireflySettings {
         trailOn: true,
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
     if (!isFireflyBlinkSpeedId(blinkSpeedId)) return { ...DEFAULT_SETTINGS };
@@ -146,6 +155,7 @@ export function loadSettings(): FireflySettings {
         trailOn: true,
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
     if (typeof trailOn !== 'boolean') return { ...DEFAULT_SETTINGS };
@@ -160,6 +170,7 @@ export function loadSettings(): FireflySettings {
         trailOn,
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
     if (typeof moonOn !== 'boolean') return { ...DEFAULT_SETTINGS };
@@ -174,9 +185,25 @@ export function loadSettings(): FireflySettings {
         trailOn,
         moonOn,
         starCountId: DEFAULT_STAR_COUNT_ID,
+        blinkRandomOn: true,
       };
     }
-    if (version !== SETTINGS_SCHEMA_VERSION || !isStarCountId(starCountId)) {
+    if (!isStarCountId(starCountId)) return { ...DEFAULT_SETTINGS };
+    if (version === 10) {
+      return {
+        soundOn,
+        colorId,
+        sizeId,
+        maxCountId,
+        backgroundId,
+        blinkSpeedId,
+        trailOn,
+        moonOn,
+        starCountId,
+        blinkRandomOn: true,
+      };
+    }
+    if (version !== SETTINGS_SCHEMA_VERSION || typeof blinkRandomOn !== 'boolean') {
       return { ...DEFAULT_SETTINGS };
     }
     return {
@@ -189,6 +216,7 @@ export function loadSettings(): FireflySettings {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -211,6 +239,7 @@ export function saveSettings(settings: FireflySettings): void {
         trailOn: settings.trailOn,
         moonOn: settings.moonOn,
         starCountId: settings.starCountId,
+        blinkRandomOn: settings.blinkRandomOn,
       }),
     );
   } catch {
