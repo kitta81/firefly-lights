@@ -17,6 +17,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -31,6 +32,7 @@ describe('loadSettings', () => {
       trailOn: false,
       moonOn: false,
       starCountId: 'ooi',
+      blinkRandomOn: false,
     });
     expect(loadSettings()).toEqual({
       soundOn: false,
@@ -42,6 +44,7 @@ describe('loadSettings', () => {
       trailOn: false,
       moonOn: false,
       starCountId: 'ooi',
+      blinkRandomOn: false,
     });
   });
 
@@ -57,6 +60,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -72,6 +76,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -90,6 +95,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -108,6 +114,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -123,6 +130,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -138,6 +146,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
   it('スキーマ v2 のデータはサウンドと色を引き継いで大きさは既定（フツウ）になる', () => {
@@ -155,6 +164,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -173,6 +183,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -188,6 +199,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
     localStorage.setItem(SETTINGS_KEY, 'null');
     expect(loadSettings()).toEqual({
@@ -200,6 +212,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -218,6 +231,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -236,6 +250,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
   it('スキーマ v3 のデータは設定を引き継いで上限は既定（フツウ）になる', () => {
@@ -253,6 +268,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -277,6 +293,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
   it('スキーマ v4 のデータは設定を引き継いで背景は既定（ヨル）になる', () => {
@@ -300,6 +317,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -326,6 +344,7 @@ describe('loadSettings', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 });
@@ -353,6 +372,7 @@ describe('loadSettings（点滅速度）', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -379,6 +399,7 @@ describe('loadSettings（点滅速度）', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 });
@@ -407,6 +428,7 @@ describe('loadSettings（色オート）', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -450,6 +472,7 @@ describe('loadSettings（軌跡表示）', () => {
       trailOn: true,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -497,6 +520,7 @@ describe('loadSettings（月の表示）', () => {
       trailOn: false,
       moonOn: true,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -546,6 +570,7 @@ describe('loadSettings（星の数）', () => {
       trailOn: false,
       moonOn: false,
       starCountId: 'futsuu',
+      blinkRandomOn: true,
     });
   });
 
@@ -570,6 +595,50 @@ describe('loadSettings（星の数）', () => {
   });
 });
 
+describe('loadSettings（点滅ランダム）', () => {
+  it('スキーマ v10 のデータは設定を引き継いで点滅ランダムは既定（オン）になる', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 10,
+        soundOn: false,
+        colorId: 'ao',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+        trailOn: false,
+        moonOn: false,
+        starCountId: 'nashi',
+      }),
+    );
+    const settings = loadSettings();
+    expect(settings.blinkRandomOn).toBe(true);
+    expect(settings.soundOn).toBe(false);
+    expect(settings.starCountId).toBe('nashi');
+  });
+  it('blinkRandomOn が真偽値でない v11 データは既定に戻る', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 11,
+        soundOn: false,
+        colorId: 'ao',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+        trailOn: false,
+        moonOn: false,
+        starCountId: 'nashi',
+        blinkRandomOn: 'yes',
+      }),
+    );
+    expect(loadSettings().blinkRandomOn).toBe(true);
+    expect(loadSettings().soundOn).toBe(true);
+  });
+});
+
 describe('saveSettings', () => {
   it('バージョン付きで保存する', () => {
     saveSettings({
@@ -582,6 +651,7 @@ describe('saveSettings', () => {
       trailOn: false,
       moonOn: false,
       starCountId: 'nashi',
+      blinkRandomOn: true,
     });
     const raw = localStorage.getItem(SETTINGS_KEY);
     expect(raw).not.toBeNull();
@@ -596,6 +666,7 @@ describe('saveSettings', () => {
       trailOn: false,
       moonOn: false,
       starCountId: 'nashi',
+      blinkRandomOn: true,
     });
   });
 });

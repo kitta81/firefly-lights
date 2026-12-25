@@ -48,6 +48,7 @@ export default function App() {
   const [trailOn, setTrailOn] = useState(() => loadSettings().trailOn);
   const [moonOn, setMoonOn] = useState(() => loadSettings().moonOn);
   const [starCountId, setStarCountId] = useState<StarCountId>(() => loadSettings().starCountId);
+  const [blinkRandomOn, setBlinkRandomOn] = useState(() => loadSettings().blinkRandomOn);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -65,6 +66,7 @@ export default function App() {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -81,6 +83,7 @@ export default function App() {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -97,6 +100,7 @@ export default function App() {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -113,6 +117,7 @@ export default function App() {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -129,6 +134,7 @@ export default function App() {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -145,6 +151,7 @@ export default function App() {
       trailOn,
       moonOn,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -161,6 +168,7 @@ export default function App() {
       trailOn: next,
       moonOn,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -177,6 +185,7 @@ export default function App() {
       trailOn,
       moonOn: next,
       starCountId,
+      blinkRandomOn,
     });
   };
 
@@ -193,6 +202,24 @@ export default function App() {
       trailOn,
       moonOn,
       starCountId: value,
+      blinkRandomOn,
+    });
+  };
+
+  const toggleBlinkRandom = () => {
+    const next = !blinkRandomOn;
+    setBlinkRandomOn(next);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+      moonOn,
+      starCountId,
+      blinkRandomOn: next,
     });
   };
 
@@ -212,6 +239,7 @@ export default function App() {
     setTrailOn(DEFAULT_SETTINGS.trailOn);
     setMoonOn(DEFAULT_SETTINGS.moonOn);
     setStarCountId(DEFAULT_SETTINGS.starCountId);
+    setBlinkRandomOn(DEFAULT_SETTINGS.blinkRandomOn);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -234,6 +262,7 @@ export default function App() {
             maxCount={FIREFLY_MAX_COUNTS[maxCountId].max}
             backgroundId={backgroundId}
             blinkSpeedId={blinkSpeedId}
+            blinkRandomOn={blinkRandomOn}
             trailOn={trailOn}
             moonOn={moonOn}
             starCount={STAR_COUNTS[starCountId].count}
@@ -340,6 +369,15 @@ export default function App() {
                 aria-label={moonOn ? 'ツキ：オン' : 'ツキ：オフ'}
               >
                 {moonOn ? 'ツキ：オン' : 'ツキ：オフ'}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={toggleBlinkRandom}
+                aria-pressed={blinkRandomOn}
+                aria-label={blinkRandomOn ? 'テンメツ ランダム：オン' : 'テンメツ ランダム：オフ'}
+              >
+                {blinkRandomOn ? 'テンメツ ランダム：オン' : 'テンメツ ランダム：オフ'}
               </Button>
               <Button
                 variant="default"

@@ -24,7 +24,7 @@ export type Firefly = {
 // ポインターがなぞった軌跡の1点。t は performance.now() の時刻（ms）。
 export type TrailPoint = { x: number; y: number; t: number };
 
-// 保存する設定。サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数。
+// 保存する設定。サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数と点滅ランダム。
 export type FireflySettings = {
   soundOn: boolean;
   /** 色の選択モード（4色＋オート）。ホタル1ヒキの色は Firefly.colorId 側 */
@@ -39,4 +39,6 @@ export type FireflySettings = {
   moonOn: boolean;
   /** 背景の星の数の段階 */
   starCountId: StarCountId;
+  /** 点滅間隔（明滅の速さ）にランダムなばらつきを付けるか */
+  blinkRandomOn: boolean;
 };
