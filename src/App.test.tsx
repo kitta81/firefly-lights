@@ -239,6 +239,21 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'ツキ：オフ' })).toBeInTheDocument();
   });
 
+  it('点滅ランダムを切り替えられ、既定はオンで、保存されて再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    const toggle = screen.getByRole('button', { name: 'テンメツ ランダム：オン' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'テンメツ ランダム：オフ' })).toHaveAttribute('aria-pressed', 'false');
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(JSON.parse(raw as string).blinkRandomOn).toBe(false);
+    expect(JSON.parse(raw as string).version).toBe(11);
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'テンメツ ランダム：オフ' })).toBeInTheDocument();
+  });
+
   it('星の数を4段階から選べ、既定はフツウで、保存されて再読み込みしても残る', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
