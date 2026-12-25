@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.10.0...firefly-lights-v0.11.0) (2026-12-25)
+
+
+### 新機能
+
+* 点滅間隔をランダムにする切り替えを追加する ([#50](https://github.com/kitta81/firefly-lights/issues/50)) ([0acaee4](https://github.com/kitta81/firefly-lights/commit/0acaee420861753b4728bc7105dfb7830738bf5f))
+
 ## [0.10.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.9.0...firefly-lights-v0.10.0) (2026-12-24)
 
 
