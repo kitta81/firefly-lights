@@ -171,6 +171,48 @@ describe('spawnFirefliesAlongTrail', () => {
     expect(fast.blinkSpeed).toBeCloseTo(normal.blinkSpeed * 1.8);
   });
 
+  it('移動速度を選ぶと初速度に倍率が掛かる', () => {
+    const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
+    const rand = () => 0.75;
+    const slow = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      rand,
+      'midori',
+      'futsuu',
+      'futsuu',
+      true,
+      'yukkuri',
+    ).spawned[0];
+    const normal = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      rand,
+      'midori',
+      'futsuu',
+      'futsuu',
+      true,
+      'futsuu',
+    ).spawned[0];
+    const fast = spawnFirefliesAlongTrail(
+      trail,
+      1000,
+      1,
+      rand,
+      'midori',
+      'futsuu',
+      'futsuu',
+      true,
+      'hayai',
+    ).spawned[0];
+    expect(slow.vx).toBeCloseTo(normal.vx * 0.5);
+    expect(slow.vy).toBeCloseTo(normal.vy * 0.5);
+    expect(fast.vx).toBeCloseTo(normal.vx * 1.8);
+    expect(fast.vy).toBeCloseTo(normal.vy * 1.8);
+  });
+
   it('点滅ランダムをオフにすると明滅の速さが一律になる', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
     const uniform = spawnFirefliesAlongTrail(

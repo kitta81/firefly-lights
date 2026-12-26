@@ -11,6 +11,8 @@ import {
 import { DEFAULT_BACKGROUND_ID } from '../domain/backgrounds';
 import { DEFAULT_FIREFLY_BLINK_SPEED_ID } from '../domain/blinkSpeeds';
 import type { FireflyBlinkSpeedId } from '../domain/blinkSpeeds';
+import { DEFAULT_FIREFLY_MOVE_SPEED_ID } from '../domain/moveSpeeds';
+import type { FireflyMoveSpeedId } from '../domain/moveSpeeds';
 import type { BackgroundId } from '../domain/backgrounds';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, FIREFLY_MAX_COUNTS } from '../domain/counts';
 import type { FireflyColorModeId } from '../domain/colors';
@@ -29,6 +31,8 @@ type FireflyCanvasProps = {
   blinkSpeedId?: FireflyBlinkSpeedId;
   /** 点滅間隔にランダムなばらつきを付けるか（既定は付ける） */
   blinkRandomOn?: boolean;
+  /** 移動速度（既定はフツウ） */
+  moveSpeedId?: FireflyMoveSpeedId;
   /** ホタルの軌跡（残像の線）を表示するか（既定は表示） */
   trailOn?: boolean;
   /** 背景に月を表示するか（既定は表示） */
@@ -50,6 +54,7 @@ export function FireflyCanvas({
   backgroundId = DEFAULT_BACKGROUND_ID,
   blinkSpeedId = DEFAULT_FIREFLY_BLINK_SPEED_ID,
   blinkRandomOn = true,
+  moveSpeedId = DEFAULT_FIREFLY_MOVE_SPEED_ID,
   trailOn = true,
   moonOn = true,
   starCount = 80,
@@ -189,6 +194,7 @@ export function FireflyCanvas({
       sizeId,
       blinkSpeedId,
       blinkRandomOn,
+      moveSpeedId,
     );
     nextIdRef.current = nextId;
     if (spawned.length === 0) return;

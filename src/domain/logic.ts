@@ -3,6 +3,8 @@ import { resolveFireflyColorId } from './colors';
 import type { FireflyColorModeId } from './colors';
 import { FIREFLY_BLINK_SPEEDS } from './blinkSpeeds';
 import type { FireflyBlinkSpeedId } from './blinkSpeeds';
+import { FIREFLY_MOVE_SPEEDS, DEFAULT_FIREFLY_MOVE_SPEED_ID } from './moveSpeeds';
+import type { FireflyMoveSpeedId } from './moveSpeeds';
 import { FIREFLY_SIZES } from './sizes';
 import type { FireflySizeId } from './sizes';
 
@@ -47,6 +49,7 @@ export function spawnFirefliesAlongTrail(
   sizeId: FireflySizeId,
   blinkSpeedId: FireflyBlinkSpeedId,
   blinkRandomOn = true,
+  moveSpeedId: FireflyMoveSpeedId = DEFAULT_FIREFLY_MOVE_SPEED_ID,
 ): { spawned: Firefly[]; nextId: number } {
   if (trail.length === 0) return { spawned: [], nextId: startId };
   if (trail.length === 1) {
@@ -62,6 +65,7 @@ export function spawnFirefliesAlongTrail(
           sizeId,
           blinkSpeedId,
           blinkRandomOn,
+          moveSpeedId,
         ),
       ],
       nextId: startId + 1,
@@ -94,7 +98,9 @@ export function spawnFirefliesAlongTrail(
       }
       acc += segment.length;
     }
-    spawned.push(makeFirefly(id, px, py, now, rand, colorId, sizeId, blinkSpeedId, blinkRandomOn));
+    spawned.push(
+      makeFirefly(id, px, py, now, rand, colorId, sizeId, blinkSpeedId, blinkRandomOn, moveSpeedId),
+    );
     id += 1;
   }
   return { spawned, nextId: id };
@@ -110,13 +116,15 @@ function makeFirefly(
   sizeId: FireflySizeId,
   blinkSpeedId: FireflyBlinkSpeedId,
   blinkRandomOn: boolean,
+  moveSpeedId: FireflyMoveSpeedId,
 ): Firefly {
+  const moveScale = FIREFLY_MOVE_SPEEDS[moveSpeedId].scale;
   return {
     id,
     x: x + (rand() * 12 - 6),
     y: y + (rand() * 12 - 6),
-    vx: rand() * 30 - 15,
-    vy: -(8 + rand() * 12),
+    vx: (rand() * 30 - 15) * moveScale,
+    vy: -(8 + rand() * 12) * moveScale,
     size: (1.5 + rand() * 2) * FIREFLY_SIZES[sizeId].scale,
     phase: rand() * Math.PI * 2,
     // ランダム時は 2〜5 rad/s、オフ時は中間の 3.5 rad/s で一律。どちらも点滅速度の倍率を掛ける

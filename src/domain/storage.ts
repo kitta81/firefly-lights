@@ -2,12 +2,13 @@ import { DEFAULT_BACKGROUND_ID, isBackgroundId } from './backgrounds';
 import { DEFAULT_FIREFLY_BLINK_SPEED_ID, isFireflyBlinkSpeedId } from './blinkSpeeds';
 import { DEFAULT_FIREFLY_COLOR_ID, isFireflyColorModeId } from './colors';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, isFireflyMaxCountId } from './counts';
+import { DEFAULT_FIREFLY_MOVE_SPEED_ID, isFireflyMoveSpeedId } from './moveSpeeds';
 import { DEFAULT_FIREFLY_SIZE_ID, isFireflySizeId } from './sizes';
 import { DEFAULT_STAR_COUNT_ID, isStarCountId } from './stars';
 import type { FireflySettings } from './types';
 
 export const SETTINGS_KEY = 'firefly-lights-settings';
-export const SETTINGS_SCHEMA_VERSION = 11;
+export const SETTINGS_SCHEMA_VERSION = 12;
 
 export const DEFAULT_SETTINGS: FireflySettings = {
   soundOn: true,
@@ -20,6 +21,7 @@ export const DEFAULT_SETTINGS: FireflySettings = {
   moonOn: true,
   starCountId: DEFAULT_STAR_COUNT_ID,
   blinkRandomOn: true,
+  moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
 };
 
 // 設定を読み込む。壊れている・形式が違うデータは既定に戻す。
@@ -51,6 +53,7 @@ export function loadSettings(): FireflySettings {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     } = parsed as {
       version?: unknown;
       soundOn?: unknown;
@@ -63,6 +66,7 @@ export function loadSettings(): FireflySettings {
       moonOn?: unknown;
       starCountId?: unknown;
       blinkRandomOn?: unknown;
+      moveSpeedId?: unknown;
     };
     if (typeof soundOn !== 'boolean') return { ...DEFAULT_SETTINGS };
     if (version === 1) {
@@ -77,6 +81,7 @@ export function loadSettings(): FireflySettings {
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     // v7 から色に「オート」が加わった。v6 以前は4色のみ有効
@@ -96,6 +101,7 @@ export function loadSettings(): FireflySettings {
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     if (!isFireflySizeId(sizeId)) return { ...DEFAULT_SETTINGS };
@@ -111,6 +117,7 @@ export function loadSettings(): FireflySettings {
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     if (!isFireflyMaxCountId(maxCountId)) return { ...DEFAULT_SETTINGS };
@@ -126,6 +133,7 @@ export function loadSettings(): FireflySettings {
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     if (!isBackgroundId(backgroundId)) return { ...DEFAULT_SETTINGS };
@@ -141,6 +149,7 @@ export function loadSettings(): FireflySettings {
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     if (!isFireflyBlinkSpeedId(blinkSpeedId)) return { ...DEFAULT_SETTINGS };
@@ -156,6 +165,7 @@ export function loadSettings(): FireflySettings {
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     if (typeof trailOn !== 'boolean') return { ...DEFAULT_SETTINGS };
@@ -171,6 +181,7 @@ export function loadSettings(): FireflySettings {
         moonOn: true,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     if (typeof moonOn !== 'boolean') return { ...DEFAULT_SETTINGS };
@@ -186,6 +197,7 @@ export function loadSettings(): FireflySettings {
         moonOn,
         starCountId: DEFAULT_STAR_COUNT_ID,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
     if (!isStarCountId(starCountId)) return { ...DEFAULT_SETTINGS };
@@ -201,9 +213,26 @@ export function loadSettings(): FireflySettings {
         moonOn,
         starCountId,
         blinkRandomOn: true,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
       };
     }
-    if (version !== SETTINGS_SCHEMA_VERSION || typeof blinkRandomOn !== 'boolean') {
+    if (typeof blinkRandomOn !== 'boolean') return { ...DEFAULT_SETTINGS };
+    if (version === 11) {
+      return {
+        soundOn,
+        colorId,
+        sizeId,
+        maxCountId,
+        backgroundId,
+        blinkSpeedId,
+        trailOn,
+        moonOn,
+        starCountId,
+        blinkRandomOn,
+        moveSpeedId: DEFAULT_FIREFLY_MOVE_SPEED_ID,
+      };
+    }
+    if (version !== SETTINGS_SCHEMA_VERSION || !isFireflyMoveSpeedId(moveSpeedId)) {
       return { ...DEFAULT_SETTINGS };
     }
     return {
@@ -217,6 +246,7 @@ export function loadSettings(): FireflySettings {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -240,6 +270,7 @@ export function saveSettings(settings: FireflySettings): void {
         moonOn: settings.moonOn,
         starCountId: settings.starCountId,
         blinkRandomOn: settings.blinkRandomOn,
+        moveSpeedId: settings.moveSpeedId,
       }),
     );
   } catch {

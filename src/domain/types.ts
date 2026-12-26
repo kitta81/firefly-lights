@@ -3,6 +3,7 @@ import type { BackgroundId } from './backgrounds';
 import type { FireflyBlinkSpeedId } from './blinkSpeeds';
 import type { FireflyColorId, FireflyColorModeId } from './colors';
 import type { FireflyMaxCountId } from './counts';
+import type { FireflyMoveSpeedId } from './moveSpeeds';
 import type { FireflySizeId } from './sizes';
 import type { StarCountId } from './stars';
 
@@ -24,7 +25,7 @@ export type Firefly = {
 // ポインターがなぞった軌跡の1点。t は performance.now() の時刻（ms）。
 export type TrailPoint = { x: number; y: number; t: number };
 
-// 保存する設定。サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数と点滅ランダム。
+// 保存する設定。サウンドのオン・オフとホタルの色と大きさと数の上限と背景の明るさと点滅速度と軌跡表示と月の表示と星の数と点滅ランダムと移動速度。
 export type FireflySettings = {
   soundOn: boolean;
   /** 色の選択モード（4色＋オート）。ホタル1ヒキの色は Firefly.colorId 側 */
@@ -41,4 +42,6 @@ export type FireflySettings = {
   starCountId: StarCountId;
   /** 点滅間隔（明滅の速さ）にランダムなばらつきを付けるか */
   blinkRandomOn: boolean;
+  /** ホタルの移動速度の段階 */
+  moveSpeedId: FireflyMoveSpeedId;
 };
