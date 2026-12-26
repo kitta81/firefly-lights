@@ -175,13 +175,37 @@ describe('spawnFirefliesAlongTrail', () => {
     const trail: TrailPoint[] = [{ x: 50, y: 60, t: 1000 }];
     const rand = () => 0.75;
     const slow = spawnFirefliesAlongTrail(
-      trail, 1000, 1, rand, 'midori', 'futsuu', 'futsuu', true, 'yukkuri',
+      trail,
+      1000,
+      1,
+      rand,
+      'midori',
+      'futsuu',
+      'futsuu',
+      true,
+      'yukkuri',
     ).spawned[0];
     const normal = spawnFirefliesAlongTrail(
-      trail, 1000, 1, rand, 'midori', 'futsuu', 'futsuu', true, 'futsuu',
+      trail,
+      1000,
+      1,
+      rand,
+      'midori',
+      'futsuu',
+      'futsuu',
+      true,
+      'futsuu',
     ).spawned[0];
     const fast = spawnFirefliesAlongTrail(
-      trail, 1000, 1, rand, 'midori', 'futsuu', 'futsuu', true, 'hayai',
+      trail,
+      1000,
+      1,
+      rand,
+      'midori',
+      'futsuu',
+      'futsuu',
+      true,
+      'hayai',
     ).spawned[0];
     expect(slow.vx).toBeCloseTo(normal.vx * 0.5);
     expect(slow.vy).toBeCloseTo(normal.vy * 0.5);

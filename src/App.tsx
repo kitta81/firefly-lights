@@ -16,6 +16,12 @@ import {
   isFireflyBlinkSpeedId,
 } from './domain/blinkSpeeds';
 import type { FireflyBlinkSpeedId } from './domain/blinkSpeeds';
+import {
+  FIREFLY_MOVE_SPEEDS,
+  FIREFLY_MOVE_SPEED_IDS,
+  isFireflyMoveSpeedId,
+} from './domain/moveSpeeds';
+import type { FireflyMoveSpeedId } from './domain/moveSpeeds';
 import type { BackgroundId } from './domain/backgrounds';
 import {
   FIREFLY_AUTO_COLOR_LABEL,
@@ -49,6 +55,9 @@ export default function App() {
   const [moonOn, setMoonOn] = useState(() => loadSettings().moonOn);
   const [starCountId, setStarCountId] = useState<StarCountId>(() => loadSettings().starCountId);
   const [blinkRandomOn, setBlinkRandomOn] = useState(() => loadSettings().blinkRandomOn);
+  const [moveSpeedId, setMoveSpeedId] = useState<FireflyMoveSpeedId>(
+    () => loadSettings().moveSpeedId,
+  );
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -67,6 +76,7 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -84,6 +94,7 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -101,6 +112,7 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -118,6 +130,7 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -135,6 +148,7 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -152,6 +166,7 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -169,6 +184,7 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -186,6 +202,7 @@ export default function App() {
       moonOn: next,
       starCountId,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -203,6 +220,7 @@ export default function App() {
       moonOn,
       starCountId: value,
       blinkRandomOn,
+      moveSpeedId,
     });
   };
 
@@ -220,6 +238,25 @@ export default function App() {
       moonOn,
       starCountId,
       blinkRandomOn: next,
+      moveSpeedId,
+    });
+  };
+
+  const handleMoveSpeedChange = (value: string) => {
+    if (!isFireflyMoveSpeedId(value)) return;
+    setMoveSpeedId(value);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+      moonOn,
+      starCountId,
+      blinkRandomOn,
+      moveSpeedId: value,
     });
   };
 
@@ -240,6 +277,7 @@ export default function App() {
     setMoonOn(DEFAULT_SETTINGS.moonOn);
     setStarCountId(DEFAULT_SETTINGS.starCountId);
     setBlinkRandomOn(DEFAULT_SETTINGS.blinkRandomOn);
+    setMoveSpeedId(DEFAULT_SETTINGS.moveSpeedId);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -263,6 +301,7 @@ export default function App() {
             backgroundId={backgroundId}
             blinkSpeedId={blinkSpeedId}
             blinkRandomOn={blinkRandomOn}
+            moveSpeedId={moveSpeedId}
             trailOn={trailOn}
             moonOn={moonOn}
             starCount={STAR_COUNTS[starCountId].count}
@@ -330,6 +369,16 @@ export default function App() {
                 aria-label="ホタルの テンメツ"
                 data={FIREFLY_BLINK_SPEED_IDS.map((id) => ({
                   label: FIREFLY_BLINK_SPEEDS[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                value={moveSpeedId}
+                onChange={handleMoveSpeedChange}
+                aria-label="ホタルの ウゴキ"
+                data={FIREFLY_MOVE_SPEED_IDS.map((id) => ({
+                  label: FIREFLY_MOVE_SPEEDS[id].label,
                   value: id,
                 }))}
               />
