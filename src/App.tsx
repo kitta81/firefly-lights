@@ -58,6 +58,7 @@ export default function App() {
   const [moveSpeedId, setMoveSpeedId] = useState<FireflyMoveSpeedId>(
     () => loadSettings().moveSpeedId,
   );
+  const [starTwinkleOn, setStarTwinkleOn] = useState(() => loadSettings().starTwinkleOn);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -77,6 +78,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -95,6 +97,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -113,6 +116,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -131,6 +135,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -149,6 +154,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -167,6 +173,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -185,6 +192,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -203,6 +211,7 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -221,6 +230,7 @@ export default function App() {
       starCountId: value,
       blinkRandomOn,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -239,6 +249,7 @@ export default function App() {
       starCountId,
       blinkRandomOn: next,
       moveSpeedId,
+      starTwinkleOn,
     });
   };
 
@@ -257,6 +268,26 @@ export default function App() {
       starCountId,
       blinkRandomOn,
       moveSpeedId: value,
+      starTwinkleOn,
+    });
+  };
+
+  const toggleStarTwinkle = () => {
+    const next = !starTwinkleOn;
+    setStarTwinkleOn(next);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+      moonOn,
+      starCountId,
+      blinkRandomOn,
+      moveSpeedId,
+      starTwinkleOn: next,
     });
   };
 
@@ -278,6 +309,7 @@ export default function App() {
     setStarCountId(DEFAULT_SETTINGS.starCountId);
     setBlinkRandomOn(DEFAULT_SETTINGS.blinkRandomOn);
     setMoveSpeedId(DEFAULT_SETTINGS.moveSpeedId);
+    setStarTwinkleOn(DEFAULT_SETTINGS.starTwinkleOn);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -302,6 +334,7 @@ export default function App() {
             blinkSpeedId={blinkSpeedId}
             blinkRandomOn={blinkRandomOn}
             moveSpeedId={moveSpeedId}
+            starTwinkleOn={starTwinkleOn}
             trailOn={trailOn}
             moonOn={moonOn}
             starCount={STAR_COUNTS[starCountId].count}
@@ -321,7 +354,7 @@ export default function App() {
                 ヒカリのモリ
               </Text>
             </Stack>
-                        {/* コントロールの隙間ではキャンバスをなぞれるよう、操作部品だけポインターを受ける */}
+            {/* コントロールの隙間ではキャンバスをなぞれるよう、操作部品だけポインターを受ける */}
             <Group gap="xs" wrap="wrap" justify="flex-end" style={{ pointerEvents: 'none' }}>
               <SegmentedControl
                 size="sm"
@@ -439,6 +472,16 @@ export default function App() {
                 aria-label={blinkRandomOn ? 'テンメツ ランダム：オン' : 'テンメツ ランダム：オフ'}
               >
                 {blinkRandomOn ? 'テンメツ ランダム：オン' : 'テンメツ ランダム：オフ'}
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                style={{ pointerEvents: 'auto' }}
+                onClick={toggleStarTwinkle}
+                aria-pressed={starTwinkleOn}
+                aria-label={starTwinkleOn ? 'ホシ マタタキ：オン' : 'ホシ マタタキ：オフ'}
+              >
+                {starTwinkleOn ? 'ホシ マタタキ：オン' : 'ホシ マタタキ：オフ'}
               </Button>
               <Button
                 variant="default"
