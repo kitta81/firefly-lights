@@ -103,6 +103,22 @@ describe('drawBackground（星）', () => {
     expect(fns.arc).not.toHaveBeenCalled();
   });
 
+  it('瞬きオンでは時刻で星の明るさが変わり、オフでは変わらない', () => {
+    const starStyles = (twinkleOn: boolean, now: number) => {
+      const { ctx, fns } = createMockCtx();
+      const styles: string[] = [];
+      Object.defineProperty(fns, 'fillStyle', {
+        get: () => styles[styles.length - 1] ?? '',
+        set: (value: string) => styles.push(value),
+      });
+      drawBackground(ctx, 800, 600, 'yoru', false, 30, twinkleOn, now);
+      return styles.filter((style) => style.startsWith('rgba(255, 255, 240,'));
+    };
+    expect(starStyles(true, 0)).toHaveLength(30);
+    expect(starStyles(true, 1000)).not.toEqual(starStyles(true, 0));
+    expect(starStyles(false, 1000)).toEqual(starStyles(false, 0));
+  });
+
   it('星の位置は描くたびに同じになる', () => {
     const first = createMockCtx();
     drawBackground(first.ctx, 800, 600, 'yoru', false, 30);
