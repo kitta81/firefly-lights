@@ -39,6 +39,8 @@ type FireflyCanvasProps = {
   moonOn?: boolean;
   /** 背景の星の個数（既定はフツウの80個） */
   starCount?: number;
+  /** 背景の星を瞬かせるか（既定は瞬かせる） */
+  starTwinkleOn?: boolean;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -58,6 +60,7 @@ export function FireflyCanvas({
   trailOn = true,
   moonOn = true,
   starCount = 80,
+  starTwinkleOn = true,
   soundOn,
   clearSignal,
   onCountChange,
@@ -98,6 +101,12 @@ export function FireflyCanvas({
   useEffect(() => {
     starCountRef.current = starCount;
   }, [starCount]);
+
+  // 星の瞬きの切替をアニメーションループを止めずに次のフレームへ反映する
+  const starTwinkleOnRef = useRef(starTwinkleOn);
+  useEffect(() => {
+    starTwinkleOnRef.current = starTwinkleOn;
+  }, [starTwinkleOn]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -163,6 +172,7 @@ export function FireflyCanvas({
           trailOnRef.current,
           moonOnRef.current,
           starCountRef.current,
+          starTwinkleOnRef.current,
         );
       }
       raf = requestAnimationFrame(tick);

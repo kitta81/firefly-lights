@@ -13,6 +13,8 @@ export function drawBackground(
   backgroundId: BackgroundId = DEFAULT_BACKGROUND_ID,
   showMoon = true,
   starCount = 80,
+  starTwinkleOn = true,
+  now = 0,
 ): void {
   const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -22,12 +24,15 @@ export function drawBackground(
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
 
-  // 星（位置と大きさと明るさは決め打ちで、描くたびに同じにする）
+  // 星（位置と大きさは決め打ち。瞬きオンでは星ごとに位相をずらして明るさを変える）
   for (let i = 0; i < starCount; i++) {
     const x = (((i * 137.508) % 100) / 100) * width;
     const y = (((i * 89.37 + 13) % 70) / 100) * height;
     const radius = 0.6 + ((i * 7) % 10) / 10;
-    const alpha = 0.35 + ((i * 11) % 10) / 16;
+    const baseAlpha = 0.35 + ((i * 11) % 10) / 16;
+    const alpha = starTwinkleOn
+      ? baseAlpha * (0.55 + 0.45 * Math.sin(now / 700 + i * 1.7))
+      : baseAlpha;
     ctx.fillStyle = `rgba(255, 255, 240, ${alpha})`;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -136,8 +141,9 @@ export function drawScene(
   showTrail = true,
   showMoon = true,
   starCount = 80,
+  starTwinkleOn = true,
 ): void {
-  drawBackground(ctx, width, height, backgroundId, showMoon, starCount);
+  drawBackground(ctx, width, height, backgroundId, showMoon, starCount, starTwinkleOn, now);
   for (const f of fireflies) {
     drawFirefly(ctx, f, now, showTrail);
   }
