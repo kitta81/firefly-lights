@@ -383,6 +383,11 @@ describe('App', () => {
     ).toBeChecked();
     expect(screen.getByRole('radio', { name: '150' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'ヨル' })).toBeChecked();
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'ホタルの ウゴキ' })).getByRole('radio', {
+        name: 'フツウ',
+      }),
+    ).toBeChecked();
     expect(JSON.parse(localStorage.getItem('firefly-lights-settings') as string)).toEqual({
       version: 12,
       soundOn: true,
