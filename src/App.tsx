@@ -321,9 +321,11 @@ export default function App() {
                 ヒカリのモリ
               </Text>
             </Stack>
-            <Group gap="xs" wrap="wrap" justify="flex-end" style={{ pointerEvents: 'auto' }}>
+                        {/* コントロールの隙間ではキャンバスをなぞれるよう、操作部品だけポインターを受ける */}
+            <Group gap="xs" wrap="wrap" justify="flex-end" style={{ pointerEvents: 'none' }}>
               <SegmentedControl
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 value={colorId}
                 onChange={handleColorChange}
                 aria-label="ホタルの イロ"
@@ -334,6 +336,7 @@ export default function App() {
               />
               <SegmentedControl
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 value={sizeId}
                 onChange={handleSizeChange}
                 aria-label="ホタルの オオキサ"
@@ -344,6 +347,7 @@ export default function App() {
               />
               <SegmentedControl
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 value={maxCountId}
                 onChange={handleMaxCountChange}
                 aria-label="ホタルの カズ"
@@ -354,6 +358,7 @@ export default function App() {
               />
               <SegmentedControl
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 value={backgroundId}
                 onChange={handleBackgroundChange}
                 aria-label="ハイケイ"
@@ -364,6 +369,7 @@ export default function App() {
               />
               <SegmentedControl
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 value={blinkSpeedId}
                 onChange={handleBlinkSpeedChange}
                 aria-label="ホタルの テンメツ"
@@ -374,6 +380,7 @@ export default function App() {
               />
               <SegmentedControl
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 value={moveSpeedId}
                 onChange={handleMoveSpeedChange}
                 aria-label="ホタルの ウゴキ"
@@ -384,6 +391,7 @@ export default function App() {
               />
               <SegmentedControl
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 value={starCountId}
                 onChange={handleStarCountChange}
                 aria-label="ホシの カズ"
@@ -395,6 +403,7 @@ export default function App() {
               <Button
                 variant="default"
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 onClick={toggleSound}
                 aria-pressed={soundOn}
                 aria-label={soundOn ? 'サウンド：オン' : 'サウンド：オフ'}
@@ -404,6 +413,7 @@ export default function App() {
               <Button
                 variant="default"
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 onClick={toggleTrail}
                 aria-pressed={trailOn}
                 aria-label={trailOn ? 'キセキ：オン' : 'キセキ：オフ'}
@@ -413,6 +423,7 @@ export default function App() {
               <Button
                 variant="default"
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 onClick={toggleMoon}
                 aria-pressed={moonOn}
                 aria-label={moonOn ? 'ツキ：オン' : 'ツキ：オフ'}
@@ -422,6 +433,7 @@ export default function App() {
               <Button
                 variant="default"
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 onClick={toggleBlinkRandom}
                 aria-pressed={blinkRandomOn}
                 aria-label={blinkRandomOn ? 'テンメツ ランダム：オン' : 'テンメツ ランダム：オフ'}
@@ -431,6 +443,7 @@ export default function App() {
               <Button
                 variant="default"
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 onClick={handleSaveImage}
                 aria-label="ガゾウ ホゾン"
               >
@@ -439,12 +452,19 @@ export default function App() {
               <Button
                 variant="default"
                 size="sm"
+                style={{ pointerEvents: 'auto' }}
                 onClick={handleResetSettings}
                 aria-label="セッテイ リセット"
               >
                 セッテイ リセット
               </Button>
-              <Button variant="default" size="sm" onClick={handleClear} aria-label="クリア">
+              <Button
+                variant="default"
+                size="sm"
+                style={{ pointerEvents: 'auto' }}
+                onClick={handleClear}
+                aria-label="クリア"
+              >
                 クリア
               </Button>
             </Group>
