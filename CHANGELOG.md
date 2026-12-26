@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.11.0...firefly-lights-v0.12.0) (2026-12-26)
+
+
+### 新機能
+
+* ホタルの移動速度を設定できるようにする ([#53](https://github.com/kitta81/firefly-lights/issues/53)) ([0b144d0](https://github.com/kitta81/firefly-lights/commit/0b144d03e53c34a490dcb6c90c0b66b159b3b80b))
+* 星の瞬きを切り替えられるようにする ([#56](https://github.com/kitta81/firefly-lights/issues/56)) ([e72aee5](https://github.com/kitta81/firefly-lights/commit/e72aee5a40e14a8cec8d92d0d52227ed45a05f34))
+
 ## [0.11.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.10.0...firefly-lights-v0.11.0) (2026-12-25)
 
 
