@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.12.0...firefly-lights-v0.13.0) (2026-12-27)
+
+
+### 新機能
+
+* 月の大きさ設定を追加する ([#58](https://github.com/kitta81/firefly-lights/issues/58)) ([c535765](https://github.com/kitta81/firefly-lights/commit/c535765e5a2c1dc721508d807612e5a3d2d43375))
+
 ## [0.12.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.11.0...firefly-lights-v0.12.0) (2026-12-26)
 
 
