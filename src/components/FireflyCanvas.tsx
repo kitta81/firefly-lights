@@ -41,6 +41,8 @@ type FireflyCanvasProps = {
   starCount?: number;
   /** 背景の星を瞬かせるか（既定は瞬かせる） */
   starTwinkleOn?: boolean;
+  /** 背景の月の大きさの倍率（既定はフツウの1） */
+  moonScale?: number;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -61,6 +63,7 @@ export function FireflyCanvas({
   moonOn = true,
   starCount = 80,
   starTwinkleOn = true,
+  moonScale = 1,
   soundOn,
   clearSignal,
   onCountChange,
@@ -107,6 +110,12 @@ export function FireflyCanvas({
   useEffect(() => {
     starTwinkleOnRef.current = starTwinkleOn;
   }, [starTwinkleOn]);
+
+  // 月の大きさの切替をアニメーションループを止めずに次のフレームへ反映する
+  const moonScaleRef = useRef(moonScale);
+  useEffect(() => {
+    moonScaleRef.current = moonScale;
+  }, [moonScale]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -173,6 +182,7 @@ export function FireflyCanvas({
           moonOnRef.current,
           starCountRef.current,
           starTwinkleOnRef.current,
+          moonScaleRef.current,
         );
       }
       raf = requestAnimationFrame(tick);
