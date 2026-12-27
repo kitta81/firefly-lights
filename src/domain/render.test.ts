@@ -88,6 +88,18 @@ describe('drawBackground（月）', () => {
     drawBackground(ctx, 800, 600, 'yoru', false, 0);
     expect(fns.arc).not.toHaveBeenCalled();
   });
+
+  it('月の大きさの倍率で円盤の半径が変わる', () => {
+    const moonRadius = (scale: number) => {
+      const { ctx, fns } = createMockCtx();
+      drawBackground(ctx, 800, 600, 'yoru', true, 0, true, 0, scale);
+      // 星0個なので arc は光の輪と円盤の2回。円盤は2回目の半径
+      return fns.arc.mock.calls[1][2] as number;
+    };
+    expect(moonRadius(1)).toBe(30);
+    expect(moonRadius(0.6)).toBeCloseTo(18);
+    expect(moonRadius(1.6)).toBeCloseTo(48);
+  });
 });
 
 describe('drawBackground（星）', () => {
