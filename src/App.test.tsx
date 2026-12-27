@@ -124,25 +124,25 @@ describe('App', () => {
 
   it('ホタルの大きさを3段階から選べ、既定はフツウである', () => {
     render(<App />);
-    expect(screen.getByRole('radio', { name: 'チイサイ' })).toBeInTheDocument();
+    expect(within(screen.getByRole('radiogroup', { name: 'ホタルの オオキサ' })).getByRole('radio', { name: 'チイサイ' })).toBeInTheDocument();
     expect(
       within(screen.getByRole('radiogroup', { name: 'ホタルの オオキサ' })).getByRole('radio', {
         name: 'フツウ',
       }),
     ).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'オオキイ' })).toBeInTheDocument();
+    expect(within(screen.getByRole('radiogroup', { name: 'ホタルの オオキサ' })).getByRole('radio', { name: 'オオキイ' })).toBeInTheDocument();
   });
 
   it('選んだ大きさは保存され、再読み込みしても残る', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
-    await user.click(screen.getByRole('radio', { name: 'オオキイ' }));
+    await user.click(within(screen.getByRole('radiogroup', { name: 'ホタルの オオキサ' })).getByRole('radio', { name: 'オオキイ' }));
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw as string).sizeId).toBe('ookii');
     unmount();
     render(<App />);
-    expect(screen.getByRole('radio', { name: 'オオキイ' })).toBeChecked();
+    expect(within(screen.getByRole('radiogroup', { name: 'ホタルの オオキサ' })).getByRole('radio', { name: 'オオキイ' })).toBeChecked();
   });
 
   it('ホタルの数の上限を3段階から選べ、既定は150である', () => {
