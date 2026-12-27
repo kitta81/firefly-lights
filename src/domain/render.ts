@@ -15,6 +15,7 @@ export function drawBackground(
   starCount = 80,
   starTwinkleOn = true,
   now = 0,
+  moonScale = 1,
 ): void {
   const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -43,7 +44,7 @@ export function drawBackground(
   if (showMoon) {
     const moonX = width * 0.82;
     const moonY = height * 0.16;
-    const moonRadius = Math.max(Math.min(width, height) * 0.05, 12);
+    const moonRadius = Math.max(Math.min(width, height) * 0.05, 12) * moonScale;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonRadius * 3);
     moonGlow.addColorStop(0, 'rgba(245, 240, 216, 0.35)');
     moonGlow.addColorStop(1, 'rgba(245, 240, 216, 0)');
@@ -142,8 +143,9 @@ export function drawScene(
   showMoon = true,
   starCount = 80,
   starTwinkleOn = true,
+  moonScale = 1,
 ): void {
-  drawBackground(ctx, width, height, backgroundId, showMoon, starCount, starTwinkleOn, now);
+  drawBackground(ctx, width, height, backgroundId, showMoon, starCount, starTwinkleOn, now, moonScale);
   for (const f of fireflies) {
     drawFirefly(ctx, f, now, showTrail);
   }

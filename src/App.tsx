@@ -35,6 +35,8 @@ import { FIREFLY_MAX_COUNTS, FIREFLY_MAX_COUNT_IDS, isFireflyMaxCountId } from '
 import type { FireflyMaxCountId } from './domain/counts';
 import type { FireflySizeId } from './domain/sizes';
 import { STAR_COUNTS, STAR_COUNT_IDS, isStarCountId } from './domain/stars';
+import { MOON_SIZES, MOON_SIZE_IDS, isMoonSizeId } from './domain/moonSizes';
+import type { MoonSizeId } from './domain/moonSizes';
 import type { StarCountId } from './domain/stars';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './domain/storage';
 import { FireflyCanvas } from './components/FireflyCanvas';
@@ -59,6 +61,7 @@ export default function App() {
     () => loadSettings().moveSpeedId,
   );
   const [starTwinkleOn, setStarTwinkleOn] = useState(() => loadSettings().starTwinkleOn);
+  const [moonSizeId, setMoonSizeId] = useState<MoonSizeId>(() => loadSettings().moonSizeId);
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -79,6 +82,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -98,6 +102,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -117,6 +122,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -136,6 +142,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -155,6 +162,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -174,6 +182,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -193,6 +202,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -212,6 +222,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -231,6 +242,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -250,6 +262,7 @@ export default function App() {
       blinkRandomOn: next,
       moveSpeedId,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -269,6 +282,7 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId: value,
       starTwinkleOn,
+      moonSizeId,
     });
   };
 
@@ -288,6 +302,27 @@ export default function App() {
       blinkRandomOn,
       moveSpeedId,
       starTwinkleOn: next,
+      moonSizeId,
+    });
+  };
+
+  const handleMoonSizeChange = (value: string) => {
+    if (!isMoonSizeId(value)) return;
+    setMoonSizeId(value);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+      moonOn,
+      starCountId,
+      blinkRandomOn,
+      moveSpeedId,
+      starTwinkleOn,
+      moonSizeId: value,
     });
   };
 
@@ -310,6 +345,7 @@ export default function App() {
     setBlinkRandomOn(DEFAULT_SETTINGS.blinkRandomOn);
     setMoveSpeedId(DEFAULT_SETTINGS.moveSpeedId);
     setStarTwinkleOn(DEFAULT_SETTINGS.starTwinkleOn);
+    setMoonSizeId(DEFAULT_SETTINGS.moonSizeId);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -335,6 +371,7 @@ export default function App() {
             blinkRandomOn={blinkRandomOn}
             moveSpeedId={moveSpeedId}
             starTwinkleOn={starTwinkleOn}
+            moonScale={MOON_SIZES[moonSizeId].scale}
             trailOn={trailOn}
             moonOn={moonOn}
             starCount={STAR_COUNTS[starCountId].count}
@@ -430,6 +467,17 @@ export default function App() {
                 aria-label="ホシの カズ"
                 data={STAR_COUNT_IDS.map((id) => ({
                   label: STAR_COUNTS[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                style={{ pointerEvents: 'auto' }}
+                value={moonSizeId}
+                onChange={handleMoonSizeChange}
+                aria-label="ツキの オオキサ"
+                data={MOON_SIZE_IDS.map((id) => ({
+                  label: MOON_SIZES[id].label,
                   value: id,
                 }))}
               />
