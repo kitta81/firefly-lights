@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.14.0...firefly-lights-v0.15.0) (2026-12-28)
+
+
+### 新機能
+
+* 星の明るさ設定を追加 ([#68](https://github.com/kitta81/firefly-lights/issues/68)) ([3ac6ff0](https://github.com/kitta81/firefly-lights/commit/3ac6ff0788240f5693095c067ef4629e17c5efc1))
+
 ## [0.14.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.13.0...firefly-lights-v0.14.0) (2026-12-28)
 
 
