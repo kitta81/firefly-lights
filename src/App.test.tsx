@@ -383,6 +383,21 @@ describe('App', () => {
     ).toBeChecked();
   });
 
+  it('明滅周期が表示され、点滅速度と点滅ランダムの切替で変わる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    // 既定はフツウ・ランダム オン: 1.3〜3.1ビョウ
+    expect(screen.getByText('テンメツ シュウキ 1.3〜3.1ビョウ')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'テンメツ ランダム：オン' }));
+    expect(screen.getByText('テンメツ シュウキ 1.8ビョウ')).toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'ホタルの テンメツ' })).getByRole('radio', {
+        name: 'ハヤイ',
+      }),
+    );
+    expect(screen.getByText('テンメツ シュウキ 1.0ビョウ')).toBeInTheDocument();
+  });
+
   it('なぞるとホタルの数が増え、クリアで 0 に戻る', () => {
     render(<App />);
     expect(screen.getByText('ホタル 0 ヒキ')).toBeInTheDocument();
