@@ -30,6 +30,7 @@ export function drawBackground(
   ctx.fillRect(0, 0, width, height);
 
   // 星（位置と大きさは決め打ち。瞬きオンでは星ごとに位相をずらして明るさを変える）
+  const [starR, starG, starB] = STAR_COLORS[starColorId].rgb;
   for (let i = 0; i < starCount; i++) {
     const x = (((i * 137.508) % 100) / 100) * width;
     const y = (((i * 89.37 + 13) % 70) / 100) * height;
@@ -39,7 +40,6 @@ export function drawBackground(
       ? baseAlpha * (0.55 + 0.45 * Math.sin(now / 700 + i * 1.7))
       : baseAlpha;
     const alpha = Math.min(1, twinkleAlpha * starBrightnessScale);
-    const [starR, starG, starB] = STAR_COLORS[starColorId].rgb;
     ctx.fillStyle = `rgba(${starR}, ${starG}, ${starB}, ${alpha})`;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
