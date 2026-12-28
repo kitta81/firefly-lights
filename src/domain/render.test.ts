@@ -143,9 +143,36 @@ describe('drawBackground（星）', () => {
     });
     drawBackground(ctx, 800, 600, 'yoru', false, 30, false, 0, 1, 'ao');
     const starStyles = styles.filter(
-      (style): style is string => typeof style === 'string' && style.startsWith('rgba(160, 200, 255,'),
+      (style): style is string =>
+        typeof style === 'string' && style.startsWith('rgba(160, 200, 255,'),
     );
     expect(starStyles).toHaveLength(30);
+  });
+
+  it('星の明るさの倍率で不透明度が変わり、1を超えない', () => {
+    const alphas = (scale: number) => {
+      const { ctx, fns } = createMockCtx();
+      const styles: unknown[] = [];
+      Object.defineProperty(fns, 'fillStyle', {
+        get: () => styles[styles.length - 1] ?? '',
+        set: (value: unknown) => styles.push(value),
+      });
+      drawBackground(ctx, 800, 600, 'yoru', false, 30, false, 0, 1, 'shiro', scale);
+      return styles
+        .filter(
+          (style): style is string =>
+            typeof style === 'string' && style.startsWith('rgba(255, 255, 240,'),
+        )
+        .map((style) => Number(style.slice('rgba(255, 255, 240, '.length, -1)));
+    };
+    const base = alphas(1);
+    const dim = alphas(0.5);
+    expect(dim).toHaveLength(30);
+    dim.forEach((alpha, i) => expect(alpha).toBeCloseTo((base[i] ?? 0) * 0.5));
+    for (const alpha of alphas(1.5)) {
+      expect(alpha).toBeLessThanOrEqual(1);
+    }
+    expect(Math.max(...alphas(1.5))).toBeGreaterThan(Math.max(...base));
   });
 
   it('星の位置は描くたびに同じになる', () => {
