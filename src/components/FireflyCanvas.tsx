@@ -47,6 +47,8 @@ type FireflyCanvasProps = {
   moonScale?: number;
   /** 背景の星の色（既定はシロ） */
   starColorId?: StarColorId;
+  /** 背景の星の明るさの倍率（既定はフツウの1） */
+  starBrightnessScale?: number;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -69,6 +71,7 @@ export function FireflyCanvas({
   starTwinkleOn = true,
   moonScale = 1,
   starColorId = DEFAULT_STAR_COLOR_ID,
+  starBrightnessScale = 1,
   soundOn,
   clearSignal,
   onCountChange,
@@ -127,6 +130,12 @@ export function FireflyCanvas({
   useEffect(() => {
     starColorIdRef.current = starColorId;
   }, [starColorId]);
+
+  // 星の明るさの切替をアニメーションループを止めずに次のフレームへ反映する
+  const starBrightnessScaleRef = useRef(starBrightnessScale);
+  useEffect(() => {
+    starBrightnessScaleRef.current = starBrightnessScale;
+  }, [starBrightnessScale]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -195,6 +204,7 @@ export function FireflyCanvas({
           starTwinkleOnRef.current,
           moonScaleRef.current,
           starColorIdRef.current,
+          starBrightnessScaleRef.current,
         );
       }
       raf = requestAnimationFrame(tick);

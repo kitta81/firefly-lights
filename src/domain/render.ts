@@ -19,6 +19,7 @@ export function drawBackground(
   now = 0,
   moonScale = 1,
   starColorId: StarColorId = DEFAULT_STAR_COLOR_ID,
+  starBrightnessScale = 1,
 ): void {
   const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -34,9 +35,10 @@ export function drawBackground(
     const y = (((i * 89.37 + 13) % 70) / 100) * height;
     const radius = 0.6 + ((i * 7) % 10) / 10;
     const baseAlpha = 0.35 + ((i * 11) % 10) / 16;
-    const alpha = starTwinkleOn
+    const twinkleAlpha = starTwinkleOn
       ? baseAlpha * (0.55 + 0.45 * Math.sin(now / 700 + i * 1.7))
       : baseAlpha;
+    const alpha = Math.min(1, twinkleAlpha * starBrightnessScale);
     const [starR, starG, starB] = STAR_COLORS[starColorId].rgb;
     ctx.fillStyle = `rgba(${starR}, ${starG}, ${starB}, ${alpha})`;
     ctx.beginPath();
@@ -149,6 +151,7 @@ export function drawScene(
   starTwinkleOn = true,
   moonScale = 1,
   starColorId: StarColorId = DEFAULT_STAR_COLOR_ID,
+  starBrightnessScale = 1,
 ): void {
   drawBackground(
     ctx,
@@ -161,6 +164,7 @@ export function drawScene(
     now,
     moonScale,
     starColorId,
+    starBrightnessScale,
   );
   for (const f of fireflies) {
     drawFirefly(ctx, f, now, showTrail);

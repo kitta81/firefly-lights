@@ -38,6 +38,12 @@ import type { FireflySizeId } from './domain/sizes';
 import { STAR_COUNTS, STAR_COUNT_IDS, isStarCountId } from './domain/stars';
 import { MOON_SIZES, MOON_SIZE_IDS, isMoonSizeId } from './domain/moonSizes';
 import { STAR_COLORS, STAR_COLOR_IDS, isStarColorId } from './domain/starColors';
+import {
+  STAR_BRIGHTNESSES,
+  STAR_BRIGHTNESS_IDS,
+  isStarBrightnessId,
+} from './domain/starBrightnesses';
+import type { StarBrightnessId } from './domain/starBrightnesses';
 import type { StarColorId } from './domain/starColors';
 import type { MoonSizeId } from './domain/moonSizes';
 import type { StarCountId } from './domain/stars';
@@ -66,6 +72,9 @@ export default function App() {
   const [starTwinkleOn, setStarTwinkleOn] = useState(() => loadSettings().starTwinkleOn);
   const [moonSizeId, setMoonSizeId] = useState<MoonSizeId>(() => loadSettings().moonSizeId);
   const [starColorId, setStarColorId] = useState<StarColorId>(() => loadSettings().starColorId);
+  const [starBrightnessId, setStarBrightnessId] = useState<StarBrightnessId>(
+    () => loadSettings().starBrightnessId,
+  );
   const [count, setCount] = useState(0);
   const [clearSignal, setClearSignal] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -88,6 +97,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -109,6 +119,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -130,6 +141,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -151,6 +163,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -172,6 +185,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -193,6 +207,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -214,6 +229,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -235,6 +251,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -256,6 +273,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -277,6 +295,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -298,6 +317,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -319,6 +339,7 @@ export default function App() {
       starTwinkleOn: next,
       moonSizeId,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -340,6 +361,7 @@ export default function App() {
       starTwinkleOn,
       moonSizeId: value,
       starColorId,
+      starBrightnessId,
     });
   };
 
@@ -361,6 +383,29 @@ export default function App() {
       starTwinkleOn,
       moonSizeId,
       starColorId: value,
+      starBrightnessId,
+    });
+  };
+
+  const handleStarBrightnessChange = (value: string) => {
+    if (!isStarBrightnessId(value)) return;
+    setStarBrightnessId(value);
+    saveSettings({
+      soundOn,
+      colorId,
+      sizeId,
+      maxCountId,
+      backgroundId,
+      blinkSpeedId,
+      trailOn,
+      moonOn,
+      starCountId,
+      blinkRandomOn,
+      moveSpeedId,
+      starTwinkleOn,
+      moonSizeId,
+      starColorId,
+      starBrightnessId: value,
     });
   };
 
@@ -385,6 +430,7 @@ export default function App() {
     setStarTwinkleOn(DEFAULT_SETTINGS.starTwinkleOn);
     setMoonSizeId(DEFAULT_SETTINGS.moonSizeId);
     setStarColorId(DEFAULT_SETTINGS.starColorId);
+    setStarBrightnessId(DEFAULT_SETTINGS.starBrightnessId);
     saveSettings(DEFAULT_SETTINGS);
   };
 
@@ -412,6 +458,7 @@ export default function App() {
             starTwinkleOn={starTwinkleOn}
             moonScale={MOON_SIZES[moonSizeId].scale}
             starColorId={starColorId}
+            starBrightnessScale={STAR_BRIGHTNESSES[starBrightnessId].scale}
             trailOn={trailOn}
             moonOn={moonOn}
             starCount={STAR_COUNTS[starCountId].count}
@@ -529,6 +576,17 @@ export default function App() {
                 aria-label="ホシの イロ"
                 data={STAR_COLOR_IDS.map((id) => ({
                   label: STAR_COLORS[id].label,
+                  value: id,
+                }))}
+              />
+              <SegmentedControl
+                size="sm"
+                style={{ pointerEvents: 'auto' }}
+                value={starBrightnessId}
+                onChange={handleStarBrightnessChange}
+                aria-label="ホシの アカルサ"
+                data={STAR_BRIGHTNESS_IDS.map((id) => ({
+                  label: STAR_BRIGHTNESSES[id].label,
                   value: id,
                 }))}
               />
