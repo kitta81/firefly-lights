@@ -3,6 +3,7 @@ import {
   DEFAULT_FIREFLY_BLINK_SPEED_ID,
   FIREFLY_BLINK_SPEEDS,
   FIREFLY_BLINK_SPEED_IDS,
+  blinkPeriodLabel,
   isFireflyBlinkSpeedId,
 } from './blinkSpeeds';
 
@@ -37,5 +38,19 @@ describe('isFireflyBlinkSpeedId', () => {
     expect(isFireflyBlinkSpeedId('')).toBe(false);
     expect(isFireflyBlinkSpeedId(undefined)).toBe(false);
     expect(isFireflyBlinkSpeedId(1)).toBe(false);
+  });
+});
+
+describe('blinkPeriodLabel（明滅周期）', () => {
+  it('点滅ランダム オンでは周期の範囲（2π/(5×倍率)〜2π/(2×倍率)秒）を返す', () => {
+    expect(blinkPeriodLabel('futsuu', true)).toBe('1.3〜3.1');
+    expect(blinkPeriodLabel('hayai', true)).toBe('0.7〜1.7');
+    expect(blinkPeriodLabel('yukkuri', true)).toBe('2.5〜6.3');
+  });
+
+  it('点滅ランダム オフでは単一の周期（2π/(3.5×倍率)秒）を返す', () => {
+    expect(blinkPeriodLabel('futsuu', false)).toBe('1.8');
+    expect(blinkPeriodLabel('yukkuri', false)).toBe('3.6');
+    expect(blinkPeriodLabel('hayai', false)).toBe('1.0');
   });
 });
