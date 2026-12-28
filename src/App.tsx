@@ -13,6 +13,7 @@ import { BACKGROUNDS, BACKGROUND_IDS, isBackgroundId } from './domain/background
 import {
   FIREFLY_BLINK_SPEEDS,
   FIREFLY_BLINK_SPEED_IDS,
+  blinkPeriodLabel,
   isFireflyBlinkSpeedId,
 } from './domain/blinkSpeeds';
 import type { FireflyBlinkSpeedId } from './domain/blinkSpeeds';
@@ -612,9 +613,12 @@ export default function App() {
           </Group>
         </Box>
         <Box pos="absolute" bottom={0} left={0} right={0} p="md" style={{ pointerEvents: 'none' }}>
-          <Group justify="space-between" align="flex-end">
+          <Group justify="space-between" align="flex-end" wrap="wrap" gap="xs">
             <Text size="sm" c="dimmed">
               マウスや ゆびで なぞってみて
+            </Text>
+            <Text size="sm" c="dimmed">
+              {`テンメツ シュウキ ${blinkPeriodLabel(blinkSpeedId, blinkRandomOn)}ビョウ`}
             </Text>
             <Text size="sm" c="dimmed" aria-live="polite">
               {`ホタル ${count} ヒキ`}
