@@ -21,6 +21,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -39,6 +40,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'hayai',
       starTwinkleOn: false,
       moonSizeId: 'ookii',
+      starColorId: 'ao',
     });
     expect(loadSettings()).toEqual({
       soundOn: false,
@@ -54,6 +56,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'hayai',
       starTwinkleOn: false,
       moonSizeId: 'ookii',
+      starColorId: 'ao',
     });
   });
 
@@ -73,6 +76,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -92,6 +96,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -114,6 +119,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -136,6 +142,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -155,6 +162,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -174,6 +182,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
   it('スキーマ v2 のデータはサウンドと色を引き継いで大きさは既定（フツウ）になる', () => {
@@ -195,6 +204,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -217,6 +227,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -236,6 +247,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
     localStorage.setItem(SETTINGS_KEY, 'null');
     expect(loadSettings()).toEqual({
@@ -252,6 +264,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -274,6 +287,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -296,6 +310,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
   it('スキーマ v3 のデータは設定を引き継いで上限は既定（フツウ）になる', () => {
@@ -317,6 +332,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -345,6 +361,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
   it('スキーマ v4 のデータは設定を引き継いで背景は既定（ヨル）になる', () => {
@@ -372,6 +389,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -402,6 +420,7 @@ describe('loadSettings', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 });
@@ -433,6 +452,7 @@ describe('loadSettings（点滅速度）', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -463,6 +483,7 @@ describe('loadSettings（点滅速度）', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 });
@@ -495,6 +516,7 @@ describe('loadSettings（色オート）', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -542,6 +564,7 @@ describe('loadSettings（軌跡表示）', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -593,6 +616,7 @@ describe('loadSettings（月の表示）', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -646,6 +670,7 @@ describe('loadSettings（星の数）', () => {
       moveSpeedId: 'futsuu',
       starTwinkleOn: true,
       moonSizeId: 'futsuu',
+      starColorId: 'shiro',
     });
   });
 
@@ -861,6 +886,60 @@ describe('loadSettings（月の大きさ）', () => {
   });
 });
 
+
+describe('loadSettings（星の色）', () => {
+  it('スキーマ v14 のデータは設定を引き継いで星の色は既定（シロ）になる', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 14,
+        soundOn: false,
+        colorId: 'ao',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+        trailOn: false,
+        moonOn: false,
+        starCountId: 'nashi',
+        blinkRandomOn: false,
+        moveSpeedId: 'hayai',
+        starTwinkleOn: false,
+        moonSizeId: 'ookii',
+      }),
+    );
+    const settings = loadSettings();
+    expect(settings.starColorId).toBe('shiro');
+    expect(settings.soundOn).toBe(false);
+    expect(settings.moonSizeId).toBe('ookii');
+  });
+
+  it('starColorId が4色でない v15 データは既定に戻る', () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({
+        version: 15,
+        soundOn: false,
+        colorId: 'ao',
+        sizeId: 'ookii',
+        maxCountId: 'ooi',
+        backgroundId: 'yuugata',
+        blinkSpeedId: 'hayai',
+        trailOn: false,
+        moonOn: false,
+        starCountId: 'nashi',
+        blinkRandomOn: false,
+        moveSpeedId: 'hayai',
+        starTwinkleOn: false,
+        moonSizeId: 'ookii',
+        starColorId: 'midori',
+      }),
+    );
+    expect(loadSettings().starColorId).toBe('shiro');
+    expect(loadSettings().soundOn).toBe(true);
+  });
+});
+
 describe('saveSettings', () => {
   it('バージョン付きで保存する', () => {
     saveSettings({
@@ -877,6 +956,7 @@ describe('saveSettings', () => {
       moveSpeedId: 'yukkuri',
       starTwinkleOn: false,
       moonSizeId: 'ookii',
+      starColorId: 'ao',
     });
     const raw = localStorage.getItem(SETTINGS_KEY);
     expect(raw).not.toBeNull();
@@ -895,6 +975,7 @@ describe('saveSettings', () => {
       moveSpeedId: 'yukkuri',
       starTwinkleOn: false,
       moonSizeId: 'ookii',
+      starColorId: 'ao',
     });
   });
 });
