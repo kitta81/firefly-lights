@@ -91,11 +91,12 @@ describe('App', () => {
 
   it('ホタルの色を4色とオートから選べる', () => {
     render(<App />);
-    expect(screen.getByRole('radio', { name: 'ミドリ' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'キイロ' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'アオ' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'ピンク' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'オート' })).toBeInTheDocument();
+    const group = within(screen.getByRole('radiogroup', { name: 'ホタルの イロ' }));
+    expect(group.getByRole('radio', { name: 'ミドリ' })).toBeInTheDocument();
+    expect(group.getByRole('radio', { name: 'キイロ' })).toBeInTheDocument();
+    expect(group.getByRole('radio', { name: 'アオ' })).toBeInTheDocument();
+    expect(group.getByRole('radio', { name: 'ピンク' })).toBeInTheDocument();
+    expect(group.getByRole('radio', { name: 'オート' })).toBeInTheDocument();
   });
 
   it('オートを選ぶと保存され、再読み込みしても残る', async () => {
@@ -113,13 +114,21 @@ describe('App', () => {
   it('選んだ色は保存され、再読み込みしても残る', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
-    await user.click(screen.getByRole('radio', { name: 'キイロ' }));
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'ホタルの イロ' })).getByRole('radio', {
+        name: 'キイロ',
+      }),
+    );
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw as string).colorId).toBe('kiiro');
     unmount();
     render(<App />);
-    expect(screen.getByRole('radio', { name: 'キイロ' })).toBeChecked();
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'ホタルの イロ' })).getByRole('radio', {
+        name: 'キイロ',
+      }),
+    ).toBeChecked();
   });
 
   it('ホタルの大きさを3段階から選べ、既定はフツウである', () => {

@@ -2,6 +2,8 @@ import { BACKGROUNDS, DEFAULT_BACKGROUND_ID } from './backgrounds';
 import type { BackgroundId } from './backgrounds';
 import { glowAt } from './logic';
 import { FIREFLY_COLORS } from './colors';
+import { DEFAULT_STAR_COLOR_ID, STAR_COLORS } from './starColors';
+import type { StarColorId } from './starColors';
 import type { Firefly } from './types';
 
 // 森の背景を描く。明るさはヨル（夜）／ユウガタ（夕方）から選べ、既定はヨル。
@@ -16,6 +18,7 @@ export function drawBackground(
   starTwinkleOn = true,
   now = 0,
   moonScale = 1,
+  starColorId: StarColorId = DEFAULT_STAR_COLOR_ID,
 ): void {
   const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -34,7 +37,8 @@ export function drawBackground(
     const alpha = starTwinkleOn
       ? baseAlpha * (0.55 + 0.45 * Math.sin(now / 700 + i * 1.7))
       : baseAlpha;
-    ctx.fillStyle = `rgba(255, 255, 240, ${alpha})`;
+    const [starR, starG, starB] = STAR_COLORS[starColorId].rgb;
+    ctx.fillStyle = `rgba(${starR}, ${starG}, ${starB}, ${alpha})`;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
@@ -144,8 +148,20 @@ export function drawScene(
   starCount = 80,
   starTwinkleOn = true,
   moonScale = 1,
+  starColorId: StarColorId = DEFAULT_STAR_COLOR_ID,
 ): void {
-  drawBackground(ctx, width, height, backgroundId, showMoon, starCount, starTwinkleOn, now, moonScale);
+  drawBackground(
+    ctx,
+    width,
+    height,
+    backgroundId,
+    showMoon,
+    starCount,
+    starTwinkleOn,
+    now,
+    moonScale,
+    starColorId,
+  );
   for (const f of fireflies) {
     drawFirefly(ctx, f, now, showTrail);
   }
