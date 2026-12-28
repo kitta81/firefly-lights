@@ -134,6 +134,20 @@ describe('drawBackground（星）', () => {
     expect(starStyles(false, 1000)).toEqual(starStyles(false, 0));
   });
 
+  it('星の色を選ぶとその RGB で星を描く', () => {
+    const { ctx, fns } = createMockCtx();
+    const styles: unknown[] = [];
+    Object.defineProperty(fns, 'fillStyle', {
+      get: () => styles[styles.length - 1] ?? '',
+      set: (value: unknown) => styles.push(value),
+    });
+    drawBackground(ctx, 800, 600, 'yoru', false, 30, false, 0, 1, 'ao');
+    const starStyles = styles.filter(
+      (style): style is string => typeof style === 'string' && style.startsWith('rgba(160, 200, 255,'),
+    );
+    expect(starStyles).toHaveLength(30);
+  });
+
   it('星の位置は描くたびに同じになる', () => {
     const first = createMockCtx();
     drawBackground(first.ctx, 800, 600, 'yoru', false, 30);
