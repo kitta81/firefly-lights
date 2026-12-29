@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.15.0...firefly-lights-v0.16.0) (2026-12-29)
+
+
+### 新機能
+
+* 月の色切り替えを追加する ([#71](https://github.com/kitta81/firefly-lights/issues/71)) ([59fcb04](https://github.com/kitta81/firefly-lights/commit/59fcb048b800591f713bd527c28bfa6b73a04ffe))
+
 ## [0.15.0](https://github.com/kitta81/firefly-lights/compare/firefly-lights-v0.14.0...firefly-lights-v0.15.0) (2026-12-28)
 
 
