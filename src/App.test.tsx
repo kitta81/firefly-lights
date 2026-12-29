@@ -105,7 +105,7 @@ describe('App', () => {
     await user.click(screen.getByRole('radio', { name: 'オート' }));
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).colorId).toBe('auto');
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(screen.getByRole('radio', { name: 'オート' })).toBeChecked();
@@ -202,7 +202,7 @@ describe('App', () => {
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw as string).backgroundId).toBe('yuugata');
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(screen.getByRole('radio', { name: 'ユウガタ' })).toBeChecked();
@@ -255,7 +255,7 @@ describe('App', () => {
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(raw).not.toBeNull();
     expect(JSON.parse(raw as string).moveSpeedId).toBe('hayai');
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(
@@ -277,7 +277,7 @@ describe('App', () => {
     );
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).trailOn).toBe(false);
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(screen.getByRole('button', { name: 'キセキ：オフ' })).toBeInTheDocument();
@@ -295,7 +295,7 @@ describe('App', () => {
     );
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).moonOn).toBe(false);
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(screen.getByRole('button', { name: 'ツキ：オフ' })).toBeInTheDocument();
@@ -311,7 +311,7 @@ describe('App', () => {
     await user.click(group.getByRole('radio', { name: 'オオキイ' }));
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).moonSizeId).toBe('ookii');
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(
@@ -333,7 +333,7 @@ describe('App', () => {
     );
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).blinkRandomOn).toBe(false);
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(screen.getByRole('button', { name: 'テンメツ ランダム：オフ' })).toBeInTheDocument();
@@ -350,7 +350,7 @@ describe('App', () => {
     await user.click(group.getByRole('radio', { name: 'ナシ' }));
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).starCountId).toBe('nashi');
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(
@@ -372,7 +372,7 @@ describe('App', () => {
     );
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).starTwinkleOn).toBe(false);
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(screen.getByRole('button', { name: 'ホシ マタタキ：オフ' })).toBeInTheDocument();
@@ -389,7 +389,7 @@ describe('App', () => {
     await user.click(group.getByRole('radio', { name: 'アオ' }));
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).starColorId).toBe('ao');
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(
@@ -409,12 +409,33 @@ describe('App', () => {
     await user.click(group.getByRole('radio', { name: 'アカルイ' }));
     const raw = localStorage.getItem('firefly-lights-settings');
     expect(JSON.parse(raw as string).starBrightnessId).toBe('akarui');
-    expect(JSON.parse(raw as string).version).toBe(16);
+    expect(JSON.parse(raw as string).version).toBe(17);
     unmount();
     render(<App />);
     expect(
       within(screen.getByRole('radiogroup', { name: 'ホシの アカルサ' })).getByRole('radio', {
         name: 'アカルイ',
+      }),
+    ).toBeChecked();
+  });
+
+  it('月の色を4色から選べ、既定はキイロで、保存されて再読み込みしても残る', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    const group = within(screen.getByRole('radiogroup', { name: 'ツキの イロ' }));
+    expect(group.getByRole('radio', { name: 'キイロ' })).toBeChecked();
+    expect(group.getByRole('radio', { name: 'シロ' })).toBeInTheDocument();
+    expect(group.getByRole('radio', { name: 'アオ' })).toBeInTheDocument();
+    expect(group.getByRole('radio', { name: 'ピンク' })).toBeInTheDocument();
+    await user.click(group.getByRole('radio', { name: 'ピンク' }));
+    const raw = localStorage.getItem('firefly-lights-settings');
+    expect(JSON.parse(raw as string).moonColorId).toBe('pink');
+    expect(JSON.parse(raw as string).version).toBe(17);
+    unmount();
+    render(<App />);
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'ツキの イロ' })).getByRole('radio', {
+        name: 'ピンク',
       }),
     ).toBeChecked();
   });
@@ -508,7 +529,7 @@ describe('App', () => {
       }),
     ).toBeChecked();
     expect(JSON.parse(localStorage.getItem('firefly-lights-settings') as string)).toEqual({
-      version: 16,
+      version: 17,
       soundOn: true,
       colorId: 'midori',
       sizeId: 'futsuu',
@@ -524,6 +545,7 @@ describe('App', () => {
       moonSizeId: 'futsuu',
       starColorId: 'shiro',
       starBrightnessId: 'futsuu',
+      moonColorId: 'kiiro',
     });
     unmount();
     render(<App />);
