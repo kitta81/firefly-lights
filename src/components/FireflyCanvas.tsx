@@ -14,6 +14,8 @@ import type { FireflyBlinkSpeedId } from '../domain/blinkSpeeds';
 import { DEFAULT_FIREFLY_MOVE_SPEED_ID } from '../domain/moveSpeeds';
 import type { FireflyMoveSpeedId } from '../domain/moveSpeeds';
 import type { BackgroundId } from '../domain/backgrounds';
+import { DEFAULT_MOON_COLOR_ID } from '../domain/moonColors';
+import type { MoonColorId } from '../domain/moonColors';
 import { DEFAULT_STAR_COLOR_ID } from '../domain/starColors';
 import type { StarColorId } from '../domain/starColors';
 import { DEFAULT_FIREFLY_MAX_COUNT_ID, FIREFLY_MAX_COUNTS } from '../domain/counts';
@@ -49,6 +51,8 @@ type FireflyCanvasProps = {
   starColorId?: StarColorId;
   /** 背景の星の明るさの倍率（既定はフツウの1） */
   starBrightnessScale?: number;
+  /** 背景の月の色（既定はキイロ） */
+  moonColorId?: MoonColorId;
   soundOn: boolean;
   clearSignal: number;
   onCountChange?: (count: number) => void;
@@ -72,6 +76,7 @@ export function FireflyCanvas({
   moonScale = 1,
   starColorId = DEFAULT_STAR_COLOR_ID,
   starBrightnessScale = 1,
+  moonColorId = DEFAULT_MOON_COLOR_ID,
   soundOn,
   clearSignal,
   onCountChange,
@@ -136,6 +141,12 @@ export function FireflyCanvas({
   useEffect(() => {
     starBrightnessScaleRef.current = starBrightnessScale;
   }, [starBrightnessScale]);
+
+  // 月の色の切替をアニメーションループを止めずに次のフレームへ反映する
+  const moonColorIdRef = useRef(moonColorId);
+  useEffect(() => {
+    moonColorIdRef.current = moonColorId;
+  }, [moonColorId]);
 
   const onCountChangeRef = useRef(onCountChange);
   useEffect(() => {
@@ -205,6 +216,7 @@ export function FireflyCanvas({
           moonScaleRef.current,
           starColorIdRef.current,
           starBrightnessScaleRef.current,
+          moonColorIdRef.current,
         );
       }
       raf = requestAnimationFrame(tick);

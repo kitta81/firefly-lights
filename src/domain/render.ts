@@ -2,6 +2,8 @@ import { BACKGROUNDS, DEFAULT_BACKGROUND_ID } from './backgrounds';
 import type { BackgroundId } from './backgrounds';
 import { glowAt } from './logic';
 import { FIREFLY_COLORS } from './colors';
+import { DEFAULT_MOON_COLOR_ID, MOON_COLORS } from './moonColors';
+import type { MoonColorId } from './moonColors';
 import { DEFAULT_STAR_COLOR_ID, STAR_COLORS } from './starColors';
 import type { StarColorId } from './starColors';
 import type { Firefly } from './types';
@@ -20,6 +22,7 @@ export function drawBackground(
   moonScale = 1,
   starColorId: StarColorId = DEFAULT_STAR_COLOR_ID,
   starBrightnessScale = 1,
+  moonColorId: MoonColorId = DEFAULT_MOON_COLOR_ID,
 ): void {
   const background = BACKGROUNDS[backgroundId];
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -51,14 +54,15 @@ export function drawBackground(
     const moonX = width * 0.82;
     const moonY = height * 0.16;
     const moonRadius = Math.max(Math.min(width, height) * 0.05, 12) * moonScale;
+    const [moonR, moonG, moonB] = MOON_COLORS[moonColorId].rgb;
     const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonRadius * 3);
-    moonGlow.addColorStop(0, 'rgba(245, 240, 216, 0.35)');
-    moonGlow.addColorStop(1, 'rgba(245, 240, 216, 0)');
+    moonGlow.addColorStop(0, `rgba(${moonR}, ${moonG}, ${moonB}, 0.35)`);
+    moonGlow.addColorStop(1, `rgba(${moonR}, ${moonG}, ${moonB}, 0)`);
     ctx.fillStyle = moonGlow;
     ctx.beginPath();
     ctx.arc(moonX, moonY, moonRadius * 3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#f5f0d8';
+    ctx.fillStyle = `rgb(${moonR}, ${moonG}, ${moonB})`;
     ctx.beginPath();
     ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
     ctx.fill();
@@ -152,6 +156,7 @@ export function drawScene(
   moonScale = 1,
   starColorId: StarColorId = DEFAULT_STAR_COLOR_ID,
   starBrightnessScale = 1,
+  moonColorId: MoonColorId = DEFAULT_MOON_COLOR_ID,
 ): void {
   drawBackground(
     ctx,
@@ -165,6 +170,7 @@ export function drawScene(
     moonScale,
     starColorId,
     starBrightnessScale,
+    moonColorId,
   );
   for (const f of fireflies) {
     drawFirefly(ctx, f, now, showTrail);

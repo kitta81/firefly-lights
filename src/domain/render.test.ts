@@ -102,6 +102,21 @@ describe('drawBackground（月）', () => {
   });
 });
 
+describe('drawBackground（月の色）', () => {
+  it('月の色を選ぶと円盤と光の輪がその RGB になる', () => {
+    const { ctx, fns, gradient } = createMockCtx();
+    const styles: unknown[] = [];
+    Object.defineProperty(fns, 'fillStyle', {
+      get: () => styles[styles.length - 1] ?? '',
+      set: (value: unknown) => styles.push(value),
+    });
+    drawBackground(ctx, 800, 600, 'yoru', true, 0, true, 0, 1, 'shiro', 1, 'ao');
+    expect(styles).toContain('rgb(180, 205, 255)');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(0, 'rgba(180, 205, 255, 0.35)');
+    expect(gradient.addColorStop).toHaveBeenCalledWith(1, 'rgba(180, 205, 255, 0)');
+  });
+});
+
 describe('drawBackground（星）', () => {
   it('星の数だけ星を描く', () => {
     const { ctx, fns } = createMockCtx();
